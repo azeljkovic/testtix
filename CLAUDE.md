@@ -44,10 +44,10 @@ When a decision changes, update the docs in the same PR so they stay accurate.
 - ✅ C5.4 Drop scenarios + testing guide pass
 - ✅ C6.1 Dockerfiles + `full` profile + GHCR
 - ✅ C6.2 Observability profile
-- 🟡 C6.3 Hosted demo: repo side done; live check waits for the VPS (see plan)
+- ✅ C6.3 Hosted demo (live on a temporary `sslip.io` name; a domain of its own is still to come, see plan)
 - 🟡 C6.4 Release automation: repo side done; the first release (live check) follows the merge (see plan)
 - ✅ C6.5 v1.0 hardening
-- ⏭️ Next: merge release-please's `1.0.0` release PR (the `Release-As: 1.0.0` footer is on `main`), then the C6.3/C6.4 live checks and the post-v1 items in the plan
+- ⏭️ Next: merge release-please's `1.0.0` release PR (the `Release-As: 1.0.0` footer is on `main`), then the C6.4 live check and the post-v1 items in the plan
 
 Update this list when a chunk is merged.
 

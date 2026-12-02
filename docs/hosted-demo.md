@@ -21,7 +21,7 @@ Differences from a local `pnpm full:up`, all in the overlay:
 - `TEST_API_KEY`, `LOAD_TEST_KEY`, `PAYMENTS_API_KEY`, `PAYMENTS_WEBHOOK_SECRET`, `POSTGRES_PASSWORD` and `MAILPIT_UI_AUTH` must be set: compose refuses to start without them.
 - `edge` writes the client's address into `X-Forwarded-For` (replacing whatever the client sent) and the web image's Caddy keeps it (`TRUSTED_PROXIES=private_ranges`), so rate limits and the test API audit log see real clients.
 
-The sibling hosts share the shop's parent domain, so they could set cookies the shop receives (the CSRF cookie is a plain double-submit token, see tech-stack §3.8). They serve only TestTix's own code and Mailpit, which shows email HTML in a sandbox without scripts, and Mailpit's SMTP port isn't public. Don't host anything else under `DEMO_DOMAIN`.
+The sibling hosts share the shop's parent domain, so they could set cookies the shop receives (the CSRF cookie is a plain double-submit token, see tech-stack §3.8). They serve only TestTix's own code and Mailpit, which shows email HTML in a sandbox without scripts, and Mailpit's SMTP port isn't public. Don't host anything else under `DEMO_DOMAIN`, and use a domain whose parent you control: under a shared one that isn't on the Public Suffix List (such as `sslip.io`, the temporary name of the first deployment) other people's sites can set such cookies too.
 
 ## Setting up the server
 

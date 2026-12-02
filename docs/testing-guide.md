@@ -164,7 +164,7 @@ Admins only (log in as `admin@testtix.test`, see [Seeded accounts](#seeded-accou
 
 ## Hosted demo
 
-The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS. Its domain is announced in the README once it is live; below it is `DEMO_DOMAIN`.
+The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS. Its domain is announced in the README once it has one of its own (until then, ask the maintainer); below it is `DEMO_DOMAIN`.
 
 | Address                    | What                                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------------- |
