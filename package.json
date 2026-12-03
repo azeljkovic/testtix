@@ -65,7 +65,10 @@
     },
     "overrides": {
       "@prisma/config>effect": "3.22.5",
-      "archiver-utils>glob": "14.0.6"
+      "archiver-utils>glob": "14.0.6",
+      "eslint>cross-spawn": "7.1.2",
+      "foreground-child>cross-spawn": "7.1.2",
+      "tsc-watch>cross-spawn": "7.1.2"
     }
   }
 }
