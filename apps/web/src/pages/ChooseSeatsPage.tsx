@@ -30,6 +30,7 @@ import { SeatGrid } from '../seats/SeatGrid.js';
 import { SeatLegend } from '../seats/SeatGlyph.js';
 import {
   EMPTY_SELECTION,
+  heldSeatIds,
   holdRequest,
   pruneSelection,
   type Selection,
@@ -232,6 +233,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
   const selectable = onSale && hold === null;
   const maxTickets = map.maxTicketsPerOrder;
   const selectedSeats = new Set(summary.seats.map(({ seat }) => seat.id));
+  const heldByYou = heldSeatIds(hold);
   // The venue's sections in which the event sells tickets (now or in a scheduled release).
   const eventSections = new Set(event.sections.map(({ id }) => id));
   const sections = map.sections.filter(({ id }) => eventSections.has(id));
@@ -312,7 +314,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
         <div className="flex min-w-0 flex-col gap-8">
           {hasSeats && (
             <>
-              <SeatLegend />
+              <SeatLegend heldByYou={heldByYou.size > 0} />
               <p className="text-sm text-neutral-600">
                 Rows are lettered from the stage: row A is at the front. In a seat map, the arrow
                 keys move between seats and Enter or Space chooses one.
@@ -329,6 +331,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
                 key={section.id}
                 section={section}
                 selected={selectedSeats}
+                heldByYou={heldByYou}
                 selectable={selectable}
                 onToggle={toggleSeat}
               />
@@ -385,7 +388,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
                 focusOnMount={sidebarFocus === 'selection'}
               >
                 {onSale && (
-                  <div className="flex flex-col gap-3 border-t border-neutral-300 pt-4">
+                  <div className="flex flex-col gap-3 lg:border-t lg:border-neutral-300 lg:pt-4">
                     {holdFailure !== null && (
                       <FormAlert>
                         <p>{holdFailure.message}</p>

@@ -136,10 +136,13 @@ describe('holding tickets', () => {
     );
     expect(screen.queryByRole('region', { name: 'Your selection' })).not.toBeInTheDocument();
 
-    // The map is refetched: the held seats show as held, and nothing can be picked until release.
+    // The map is refetched: your seats show as held by you, and nothing can be picked until release.
     await waitFor(() => {
-      expect(stallsSeat('B', 1)).toHaveAccessibleName('Stalls, row B, seat 1, $89.00, held');
+      expect(stallsSeat('B', 1)).toHaveAccessibleName('Stalls, row B, seat 1, $89.00, held by you');
     });
+    expect(stallsSeat('B', 2)).toHaveAccessibleName('Stalls, row B, seat 2, $89.00, held by you');
+    const key = within(screen.getByRole('region', { name: 'Seat key' }));
+    expect(key.getByText('Held by you')).toBeInTheDocument();
     expect(mapRequests.requests).toBe(2);
     expect(screen.getByRole('grid', { name: 'Stalls' })).toHaveAttribute('aria-readonly', 'true');
   });
@@ -269,6 +272,29 @@ describe('holding tickets', () => {
       'Your session has ended. Log in again to hold tickets.',
     );
     expect(await screen.findByRole('link', { name: 'Log in to hold tickets' })).toBeInTheDocument();
+  });
+
+  it('tells the seats in your hold apart from those other customers hold', async () => {
+    logInAs(customer);
+    mockCurrentHold(holdOf(concertSeatMap, { seats: [B1] }));
+    mockSeatMap(concert.id, () => withSeatStatus(concertSeatMap, [B1, B2], 'HELD'));
+    renderApp(CONCERT_SEATS);
+    await screen.findByRole('heading', { name: 'Your tickets are held' });
+
+    expect(stallsSeat('B', 1)).toHaveAccessibleName('Stalls, row B, seat 1, $89.00, held by you');
+    expect(stallsSeat('B', 2)).toHaveAccessibleName('Stalls, row B, seat 2, $89.00, held');
+    const key = within(screen.getByRole('region', { name: 'Seat key' }));
+    expect(key.getByText('Held by you')).toBeInTheDocument();
+    // The selection bar is gone, and so is the room the page kept for it.
+    expect(document.documentElement.style.getPropertyValue('--sticky-bar-height')).toBe('');
+  });
+
+  it('lists no “Held by you” in the seat key without a hold', async () => {
+    logInAs(customer);
+    renderApp(CONCERT_SEATS);
+    await holdButtonReady();
+    const key = within(screen.getByRole('region', { name: 'Seat key' }));
+    expect(key.queryByText('Held by you')).not.toBeInTheDocument();
   });
 
   it('releases the hold', async () => {

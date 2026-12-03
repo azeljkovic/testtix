@@ -11,7 +11,9 @@ import {
   gaCost,
   holdRequest,
   pruneSelection,
+  heldSeatIds,
   seatName,
+  seatState,
   summarize,
   unavailableTickets,
 } from './selection.js';
@@ -39,6 +41,36 @@ describe('seatName', () => {
     expect(
       seatName('Stalls', 'C', { ...seat, priceCents: null, status: 'NOT_ON_SALE' }, 'NOT_ON_SALE'),
     ).toBe('Stalls, row C, seat 12, not on sale');
+  });
+});
+
+describe('seatState', () => {
+  const seat = { id: fixtureSeatId(1, 'B', 12), number: 12, priceCents: 8900 };
+
+  it('shows a picked available seat as selected', () => {
+    expect(seatState({ ...seat, status: 'AVAILABLE' }, true)).toBe('SELECTED');
+    expect(seatState({ ...seat, status: 'SOLD' }, true)).toBe('SOLD');
+  });
+
+  it('shows a held seat in your own hold as held by you, with a name that starts like held', () => {
+    const held = { ...seat, status: 'HELD' as const };
+    expect(seatState(held, false, true)).toBe('HELD_BY_YOU');
+    expect(seatState(held, false, false)).toBe('HELD');
+    // The map hasn't caught up with the hold yet: the seat shows as the map says.
+    expect(seatState({ ...seat, status: 'AVAILABLE' }, false, true)).toBe('AVAILABLE');
+    expect(seatName('Stalls', 'B', held, 'HELD_BY_YOU')).toBe(
+      'Stalls, row B, seat 12, $89.00, held by you',
+    );
+  });
+});
+
+describe('heldSeatIds', () => {
+  it('collects the seats of a hold and skips its GA places', () => {
+    const seatId = fixtureSeatId(1, 'B', 12);
+    expect(heldSeatIds({ items: [{ seat: { id: seatId } }, { seat: null }] })).toEqual(
+      new Set([seatId]),
+    );
+    expect(heldSeatIds(null)).toEqual(new Set());
   });
 });
 
