@@ -3,13 +3,14 @@ import { Link, NavLink } from 'react-router';
 
 import { ThemeMenu } from '../theme/ThemeMenu.js';
 import { AccountMenu } from './AccountMenu.js';
+import { HoldIndicator } from './HoldIndicator.js';
 
 const NAV_ITEMS = [{ to: '/events', label: 'Events' }] as const;
 
 export function SiteHeader() {
   return (
     <header className="on-dark bg-neutral-900 text-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:gap-6">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-4 sm:gap-6">
         <Link
           to="/"
           className="flex items-center gap-2.5 font-mono text-xl font-semibold tracking-tight text-white uppercase"
@@ -20,7 +21,8 @@ export function SiteHeader() {
           >
             TT
           </span>
-          {APP_NAME}
+          {/* Below `sm` the mark alone, so a hold pill and the account menu fit on a phone. */}
+          <span className="max-sm:sr-only">{APP_NAME}</span>
           <span className="sr-only"> home</span>
         </Link>
         <nav aria-label="Main" className="mr-auto">
@@ -39,6 +41,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2 sm:gap-4">
+          <HoldIndicator />
           <ThemeMenu />
           <AccountMenu />
         </div>

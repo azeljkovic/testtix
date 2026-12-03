@@ -89,10 +89,18 @@ export const HoldItemSchema = z
   })
   .meta({ id: 'HoldItem' });
 
+export const HoldEventSchema = z
+  .object({
+    slug: z.string().describe('For links to the event’s pages, such as its checkout'),
+    title: z.string(),
+  })
+  .meta({ id: 'HoldEvent' });
+
 export const HoldSchema = z
   .object({
     id,
     eventId: id,
+    event: HoldEventSchema.describe('The event the tickets are for'),
     expiresAt: z.iso.datetime().describe('After this (server clock) the tickets are released'),
     createdAt: z.iso.datetime(),
     totalCents: count.describe('Sum of the items’ prices, in US cents'),

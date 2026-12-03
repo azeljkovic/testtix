@@ -2,6 +2,7 @@ import { PROBLEM_CONTENT_TYPE, PROBLEM_TYPES, type HoldRequest } from '@testtix/
 import { http, HttpResponse } from 'msw';
 
 import { mockAdminRequest, type RecordedRequest } from './admin.js';
+import { catalogueEventDetails } from './catalogue-fixtures.js';
 import { type Schemas, server } from './msw-server.js';
 import { problemResponse } from './problems.js';
 
@@ -17,6 +18,8 @@ interface HoldOptions {
   /** Defaults to the map's `holdDurationSec`. */
   durationSec?: number;
   id?: string;
+  /** Defaults to the catalogue fixture with the map's event ID. */
+  event?: Hold['event'];
 }
 
 /**
@@ -30,6 +33,7 @@ export function holdOf(
     createdAt = Date.now(),
     durationSec = map.holdDurationSec,
     id = FIXTURE_HOLD_ID,
+    event = fixtureHoldEvent(map.eventId),
   }: HoldOptions = {},
 ): Hold {
   const wanted = new Set(request.seats ?? []);
@@ -70,11 +74,19 @@ export function holdOf(
   return {
     id,
     eventId: map.eventId,
+    event,
     createdAt: new Date(createdAt).toISOString(),
     expiresAt: new Date(createdAt + durationSec * 1000).toISOString(),
     totalCents: items.reduce((sum, item) => sum + item.priceCents, 0),
     items,
   };
+}
+
+function fixtureHoldEvent(eventId: string): Hold['event'] {
+  const detail = catalogueEventDetails.find(({ id }) => id === eventId);
+  if (detail === undefined)
+    throw new Error(`No catalogue fixture for event ${eventId}: pass event`);
+  return { slug: detail.slug, title: detail.title };
 }
 
 /**

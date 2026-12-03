@@ -290,8 +290,10 @@ describe('POST /events/:eventId/holds', () => {
     expect(res.status).toBe(201);
     const body: Hold = HoldSchema.parse(res.body);
     const expiresAt = new Date(NOW.getTime() + HOLD_SEC * 1000).toISOString();
+    const [row] = event.rows.events;
     expect(body).toMatchObject({
       eventId: event.id,
+      event: { slug: row?.slug, title: row?.title },
       createdAt: NOW.toISOString(),
       expiresAt,
       totalCents: 4000 + 4000 + 1500 + 2500,
