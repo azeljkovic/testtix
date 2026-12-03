@@ -7,10 +7,15 @@ import {
   EventCategorySchema,
   EventSeatingSchema,
 } from '@testtix/shared';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 
 import { AVAILABILITY_LABELS, CATEGORY_LABELS, SEATING_LABELS } from './format.js';
-import { dateRangeError, type EventListParams, hasFilters, type SortOrder } from './list-params.js';
+import {
+  dateRangeError,
+  type EventListParams,
+  panelFilterCount,
+  type SortOrder,
+} from './list-params.js';
 import { catalogueQueries } from './queries.js';
 import { SearchBox } from './SearchBox.js';
 import { buttonClass, PANEL_CLASS } from '../ui/styles.js';
@@ -30,14 +35,21 @@ interface EventFiltersProps {
   params: EventListParams;
   /** Applies a change to the filters; the list goes back to page 1. */
   onChange: (patch: Partial<EventListParams>) => void;
-  onClear: () => void;
 }
 
-/** Search, filters and sort of the event list. Every change goes to the URL right away. */
-export function EventFilters({ params, onChange, onClear }: EventFiltersProps) {
+/**
+ * Search, filters and sort of the event list. Every change goes to the URL right away. Below `md`
+ * only the search and sort show; the other filters sit behind a "Filters (n)" disclosure, whose
+ * open state is this page's own (the URL holds the filters, not the layout).
+ */
+export function EventFilters({ params, onChange }: EventFiltersProps) {
   const venues = useQuery(catalogueQueries.venues());
   const rangeError = dateRangeError(params);
   const rangeErrorId = useId();
+  const panelId = useId();
+  // A link with an impossible date range opens the filters, so the error is in view.
+  const [open, setOpen] = useState(rangeError !== undefined);
+  const count = panelFilterCount(params);
   const venueOptions = (venues.data ?? []).map((venue) => ({
     value: venue.slug,
     label: `${venue.name}, ${venue.city}`,
@@ -49,92 +61,13 @@ export function EventFilters({ params, onChange, onClear }: EventFiltersProps) {
 
   return (
     <div className={`flex flex-col gap-4 p-4 ${PANEL_CLASS}`}>
-      <SearchBox
-        value={params.q}
-        onSearch={(q) => {
-          onChange({ q });
-        }}
-      />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <SelectField
-          label="Category"
-          value={params.category ?? ''}
-          onChange={(value) => {
-            onChange({ category: EventCategorySchema.safeParse(value).data });
-          }}
-        >
-          <option value="">All categories</option>
-          {EVENT_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {CATEGORY_LABELS[category]}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Venue"
-          value={params.venue ?? ''}
-          onChange={(value) => {
-            onChange({ venue: value === '' ? undefined : value });
-          }}
-        >
-          <option value="">All venues</option>
-          {venueOptions.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Seating"
-          value={params.seating ?? ''}
-          onChange={(value) => {
-            onChange({ seating: EventSeatingSchema.safeParse(value).data });
-          }}
-        >
-          <option value="">Any seating</option>
-          {EVENT_SEATINGS.map((seating) => (
-            <option key={seating} value={seating}>
-              {SEATING_LABELS[seating]}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Availability"
-          value={params.availability ?? ''}
-          onChange={(value) => {
-            onChange({ availability: EventAvailabilitySchema.safeParse(value).data });
-          }}
-        >
-          <option value="">Any availability</option>
-          {EVENT_AVAILABILITIES.map((availability) => (
-            <option key={availability} value={availability}>
-              {AVAILABILITY_LABELS[availability]}
-            </option>
-          ))}
-        </SelectField>
-        <DateField
-          label="From"
-          value={params.from}
-          onChange={(from) => {
-            onChange({ from });
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <SearchBox
+          value={params.q}
+          onSearch={(q) => {
+            onChange({ q });
           }}
         />
-        <DateField
-          label="To"
-          value={params.to}
-          min={params.from}
-          errorId={rangeError === undefined ? undefined : rangeErrorId}
-          onChange={(to) => {
-            onChange({ to });
-          }}
-        />
-      </div>
-      {rangeError !== undefined && (
-        <p id={rangeErrorId} className="text-sm font-medium text-red-700">
-          {rangeError}
-        </p>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
         <SelectField
           label="Sort by"
           value={`${params.sort}-${params.order}`}
@@ -151,10 +84,98 @@ export function EventFilters({ params, onChange, onClear }: EventFiltersProps) {
             </option>
           ))}
         </SelectField>
-        {hasFilters(params) && (
-          <button type="button" onClick={onClear} className={buttonClass('secondary')}>
-            Clear filters
-          </button>
+      </div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          setOpen(!open);
+        }}
+        className={`self-start md:hidden ${buttonClass('secondary', 'sm')}`}
+      >
+        {count === 0 ? 'Filters' : `Filters (${String(count)})`}
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      <div id={panelId} className={`${open ? 'flex' : 'hidden'} flex-col gap-4 md:flex`}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <SelectField
+            label="Category"
+            value={params.category ?? ''}
+            onChange={(value) => {
+              onChange({ category: EventCategorySchema.safeParse(value).data });
+            }}
+          >
+            <option value="">All categories</option>
+            {EVENT_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Venue"
+            value={params.venue ?? ''}
+            onChange={(value) => {
+              onChange({ venue: value === '' ? undefined : value });
+            }}
+          >
+            <option value="">All venues</option>
+            {venueOptions.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Seating"
+            value={params.seating ?? ''}
+            onChange={(value) => {
+              onChange({ seating: EventSeatingSchema.safeParse(value).data });
+            }}
+          >
+            <option value="">Any seating</option>
+            {EVENT_SEATINGS.map((seating) => (
+              <option key={seating} value={seating}>
+                {SEATING_LABELS[seating]}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Availability"
+            value={params.availability ?? ''}
+            onChange={(value) => {
+              onChange({ availability: EventAvailabilitySchema.safeParse(value).data });
+            }}
+          >
+            <option value="">Any availability</option>
+            {EVENT_AVAILABILITIES.map((availability) => (
+              <option key={availability} value={availability}>
+                {AVAILABILITY_LABELS[availability]}
+              </option>
+            ))}
+          </SelectField>
+          <DateField
+            label="From"
+            value={params.from}
+            onChange={(from) => {
+              onChange({ from });
+            }}
+          />
+          <DateField
+            label="To"
+            value={params.to}
+            min={params.from}
+            errorId={rangeError === undefined ? undefined : rangeErrorId}
+            onChange={(to) => {
+              onChange({ to });
+            }}
+          />
+        </div>
+        {rangeError !== undefined && (
+          <p id={rangeErrorId} className="text-sm font-medium text-red-700">
+            {rangeError}
+          </p>
         )}
       </div>
     </div>

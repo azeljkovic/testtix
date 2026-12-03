@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { ActiveFilters } from '../catalogue/ActiveFilters.js';
 import { EventCard } from '../catalogue/EventCard.js';
 import { EventFilters } from '../catalogue/EventFilters.js';
 import {
@@ -12,6 +13,7 @@ import {
   parseListParams,
   toApiQuery,
   toSearchParams,
+  withoutFilter,
 } from '../catalogue/list-params.js';
 import { Pagination } from '../catalogue/Pagination.js';
 import { catalogueQueries } from '../catalogue/queries.js';
@@ -37,6 +39,10 @@ export function EventsPage() {
   const update = (next: EventListParams) => {
     setSearchParams(toSearchParams(next));
   };
+  // A new search or filter starts again from page 1.
+  const applyFilter = (patch: Partial<EventListParams>) => {
+    update({ ...params, ...patch, page: 1 });
+  };
   const hrefFor = (page: number) => {
     const search = toSearchParams({ ...params, page }).toString();
     return search === '' ? '/events' : `/events?${search}`;
@@ -46,15 +52,17 @@ export function EventsPage() {
     <>
       <PageTitle title="Events" />
       <h1 className="text-3xl font-bold tracking-tight">Events</h1>
-      <div className="mt-6">
-        <EventFilters
+      <div className="mt-6 flex flex-col gap-4">
+        <EventFilters params={params} onChange={applyFilter} />
+        <ActiveFilters
           params={params}
-          onChange={(patch) => {
-            update({ ...params, ...patch, page: 1 });
+          onRemove={(key) => {
+            applyFilter(withoutFilter(key));
           }}
           onClear={() => {
             update({ ...DEFAULT_LIST_PARAMS, sort: params.sort, order: params.order });
           }}
+          focusWhenEmpty={() => resultsHeading.current?.focus()}
         />
       </div>
 
