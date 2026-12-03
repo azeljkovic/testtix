@@ -24,28 +24,84 @@ function tableRows() {
     );
 }
 
+/** The event details as term and definition pairs. */
+function details() {
+  const terms = screen.getAllByRole('term');
+  return terms.map((term) => [
+    term.textContent,
+    term.nextElementSibling?.textContent.replace(/\s/g, ' ') ?? '',
+  ]);
+}
+
 describe('event page', () => {
-  it('shows when and where, prices and the sales details', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows when and where, how soon it starts, and prices', async () => {
+    fakeClockAt(Date.parse('2026-12-03T12:00:00.000Z'));
     renderApp('/events/midnight-echoes-live');
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Midnight Echoes Live' }),
-    ).toBeInTheDocument();
-    await expect.poll(() => document.title).toBe('Midnight Echoes Live · TestTix');
+    await settleWithFakeClock(() => {
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Midnight Echoes Live' }),
+      ).toBeInTheDocument();
+    });
+    expect(document.title).toBe('Midnight Echoes Live · TestTix');
     expect(screen.getByText('Concert · Reserved seating')).toBeInTheDocument();
     expect(screen.getByText('Midnight Echoes')).toBeInTheDocument();
 
-    const details = screen
-      .getAllByRole('definition')
-      .map((dd) => dd.textContent.replace(/\s/g, ' '));
-    expect(details).toEqual([
-      'Sat, Dec 12, 2026, 11:30 PM EST – Sun, Dec 13, 2026, 2:00 AM EST',
-      'Riverside Hall1 River Road, Springfield',
-      '$59.00 – $89.00',
-      'Fri, Oct 23, 2026, 3:00 PM EDT',
-      'Up to 6 tickets',
+    // On sale, so the opening date is left out.
+    expect(details()).toEqual([
+      ['When', 'Sat, Dec 12, 2026, 11:30 PM EST – Sun, Dec 13, 2026, 2:00 AM ESTStarts in 9 days'],
+      ['Where', 'Riverside Hall1 River Road, Springfield'],
+      ['Prices', '$59.00 – $89.00'],
+      ['Per order', 'Up to 6 tickets'],
     ]);
     expect(screen.getByText(/A late-night set\.\s+Doors open at 11 PM\./)).toBeInTheDocument();
+  });
+
+  it('shows when sales open while that is ahead', async () => {
+    fakeClockAt(Date.parse('2026-12-03T12:00:00.000Z'));
+    mockEvent({
+      ...concertDetail,
+      availability: 'SALES_NOT_OPEN',
+      salesOpenAt: '2026-12-05T20:00:00.000Z',
+    });
+    renderApp('/events/midnight-echoes-live');
+
+    await settleWithFakeClock(() => {
+      expect(screen.getByText('Tickets aren’t on sale yet.')).toBeInTheDocument();
+    });
+    expect(details()).toContainEqual(['Sales open', 'Sat, Dec 5, 2026, 3:00 PM EST']);
+  });
+
+  it('leaves out an opening date that has passed while no tickets are released yet', async () => {
+    fakeClockAt(Date.parse('2026-12-03T12:00:00.000Z'));
+    mockEvent({ ...concertDetail, availability: 'SALES_NOT_OPEN' });
+    renderApp('/events/midnight-echoes-live');
+
+    await settleWithFakeClock(() => {
+      expect(screen.getByText('Tickets aren’t on sale yet.')).toBeInTheDocument();
+    });
+    expect(details().map(([term]) => term)).not.toContain('Sales open');
+  });
+
+  it('counts down to the start by the browser clock, then says it is on', async () => {
+    const startsAt = Date.parse(concertDetail.startsAt);
+    // 2 minutes 30 seconds before the start (settling moves the clock a few milliseconds on).
+    fakeClockAt(startsAt - 150_000);
+    renderApp('/events/midnight-echoes-live');
+    await settleWithFakeClock(() => {
+      expect(screen.getByText('Starts in 3 minutes')).toBeInTheDocument();
+    });
+
+    advanceClock(31_000);
+    expect(screen.getByText('Starts in 2 minutes')).toBeInTheDocument();
+    advanceClock(60_000);
+    expect(screen.getByText('Starts in 1 minute')).toBeInTheDocument();
+    advanceClock(60_000);
+    expect(screen.getByText('Happening now')).toBeInTheDocument();
   });
 
   it('shows the availability per section, with totals', async () => {

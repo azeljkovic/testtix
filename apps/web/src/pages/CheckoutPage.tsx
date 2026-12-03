@@ -16,6 +16,7 @@ import { catalogueQueries } from '../catalogue/queries.js';
 import { FormAlert } from '../forms/FormAlert.js';
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { PurchaseSteps } from '../orders/PurchaseSteps.js';
 import { orderQueries } from '../orders/queries.js';
 import { useCountdown } from '../seats/countdown.js';
 import { HeldTickets, TimeLeft } from '../seats/HeldTickets.js';
@@ -93,6 +94,10 @@ function Checkout({ event, hold }: { event: CatalogueEvent; hold: Hold | null })
       <Link to={seatsHref} className={TEXT_LINK_CLASS}>
         ‹ Back to the seat map
       </Link>
+      {/* Only while there is something to check out. */}
+      {hold !== null && !expired && (
+        <PurchaseSteps current="checkout" free={hold.totalCents === 0} className="mt-6" />
+      )}
       <h1 className="mt-6 text-3xl font-bold tracking-tight">Check out</h1>
       <p className="mt-2 text-lg text-neutral-700">
         {event.title} ·{' '}

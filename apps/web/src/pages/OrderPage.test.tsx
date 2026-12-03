@@ -17,6 +17,7 @@ import {
   orderOf,
 } from '../testing/orders.js';
 import { problemResponse } from '../testing/problems.js';
+import { purchaseSteps } from '../testing/purchase-steps.js';
 import { renderApp } from '../testing/render.js';
 import { concertSeatMap, fixtureSeatId, meetupSeatMap } from '../testing/seat-fixtures.js';
 
@@ -167,8 +168,13 @@ describe('order page', () => {
 
     expect(statusRegion()).toHaveTextContent('We’ve emailed them to ada@example.com.');
     expect(listed('Your tickets')).toEqual([
-      `Stalls, row B, seat 1$89.00Ticket code ${fixtureTicketCode(1)}Download PDF: Stalls, row B, seat 1`,
-      `Stalls, row B, seat 2$89.00Ticket code ${fixtureTicketCode(2)}Download PDF: Stalls, row B, seat 2`,
+      `Midnight Echoes LiveStalls, row B, seat 1$89.00Ticket code ${fixtureTicketCode(1)}Download PDF: Stalls, row B, seat 1`,
+      `Midnight Echoes LiveStalls, row B, seat 2$89.00Ticket code ${fixtureTicketCode(2)}Download PDF: Stalls, row B, seat 2`,
+    ]);
+    const tickets = within(screen.getByRole('list', { name: 'Your tickets' }));
+    expect(tickets.getAllByRole('img').map((qr) => qr.getAttribute('aria-label'))).toEqual([
+      'QR code: Stalls, row B, seat 1',
+      'QR code: Stalls, row B, seat 2',
     ]);
     const download = screen.getByRole('link', { name: 'Download PDF: Stalls, row B, seat 2' });
     expect(download).toHaveAttribute('href', `${API_BASE_URL}/tickets/${fixtureTicketId(2)}/pdf`);
@@ -214,8 +220,50 @@ describe('order page', () => {
       );
       expect(screen.queryByRole('list', { name: 'Your tickets' })).not.toBeInTheDocument();
       expect(screen.queryByText(/will be refunded/)).not.toBeInTheDocument();
+      // That purchase is over: no steps.
+      expect(screen.queryByRole('list', { name: 'Purchase steps' })).not.toBeInTheDocument();
     },
   );
+
+  it.each([
+    ['PENDING_PAYMENT', 'Pay (current)'],
+    ['PROCESSING', 'Pay (current)'],
+  ] as const)('shows a %s order at the "Pay" step', async (status, pay) => {
+    logInAs(customer);
+    mockOrder(FIXTURE_ORDER_ID, concertOrder(status));
+    renderApp(ORDER_PATH);
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(purchaseSteps()).toEqual(['Choose, done', 'Check out, done', pay, 'Tickets']);
+  });
+
+  it('shows a confirmed order at the "Tickets" step', async () => {
+    logInAs(customer);
+    mockOrder(FIXTURE_ORDER_ID, concertOrder('CONFIRMED'));
+    renderApp(ORDER_PATH);
+    await screen.findByRole('heading', { name: 'Your tickets are confirmed' });
+
+    expect(purchaseSteps()).toEqual([
+      'Choose, done',
+      'Check out, done',
+      'Pay, done',
+      'Tickets (current)',
+    ]);
+  });
+
+  it('leaves out the "Pay" step for a free order', async () => {
+    logInAs(customer);
+    const order = concertOrder('PROCESSING');
+    mockOrder(FIXTURE_ORDER_ID, {
+      ...order,
+      totalCents: 0,
+      items: order.items.map((item) => ({ ...item, priceCents: 0 })),
+    });
+    renderApp(ORDER_PATH);
+    await screen.findByRole('heading', { name: 'Processing your payment' });
+
+    expect(purchaseSteps()).toEqual(['Choose, done', 'Check out, done', 'Tickets (current)']);
+  });
 
   it('says when a payment arrived too late and is due a refund', async () => {
     logInAs(customer);

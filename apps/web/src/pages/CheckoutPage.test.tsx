@@ -17,6 +17,7 @@ import {
   orderOf,
 } from '../testing/orders.js';
 import { problemResponse } from '../testing/problems.js';
+import { purchaseSteps } from '../testing/purchase-steps.js';
 import { renderApp } from '../testing/render.js';
 import { concertSeatMap, fixtureSeatId, meetupSeatMap } from '../testing/seat-fixtures.js';
 
@@ -81,6 +82,7 @@ describe('checkout', () => {
       /^(6:00|5:5\d)$/,
     );
     expect(payButton()).toBeEnabled();
+    expect(purchaseSteps()).toEqual(['Choose, done', 'Check out (current)', 'Pay', 'Tickets']);
     expect(screen.getByRole('link', { name: '‹ Back to the seat map' })).toHaveAttribute(
       'href',
       '/events/midnight-echoes-live/seats',
@@ -123,6 +125,7 @@ describe('checkout', () => {
 
     expect(await screen.findByRole('heading', { name: 'Confirm your order' })).toBeInTheDocument();
     expect(screen.getByText(/These tickets are free/)).toBeInTheDocument();
+    expect(purchaseSteps()).toEqual(['Choose, done', 'Check out (current)', 'Tickets']);
     await user.click(screen.getByRole('button', { name: 'Confirm order' }));
 
     expect(
@@ -145,6 +148,7 @@ describe('checkout', () => {
     );
     expect(screen.getByRole('link', { name: 'Your orders' })).toHaveAttribute('href', '/orders');
     expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Purchase steps' })).not.toBeInTheDocument();
   });
 
   it('shows the event-not-found page for an unknown event', async () => {
@@ -268,6 +272,7 @@ describe('checkout', () => {
       '/events/midnight-echoes-live/seats',
     );
     expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Purchase steps' })).not.toBeInTheDocument();
   });
 
   it('ends the checkout when the hold’s time runs out', async () => {

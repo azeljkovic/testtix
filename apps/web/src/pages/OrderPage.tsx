@@ -9,10 +9,12 @@ import { formatEventDateTime, formatTicketPrice, ticketCount } from '../catalogu
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
 import { formatOrderedAt, ticketPlace } from '../orders/format.js';
+import { type PurchaseStep, PurchaseSteps } from '../orders/PurchaseSteps.js';
 import { orderQueries } from '../orders/queries.js';
+import { TicketQr } from '../orders/TicketQr.js';
 import { useCountdown } from '../seats/countdown.js';
 import { HeldTickets, TimeLeft } from '../seats/HeldTickets.js';
-import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
+import { buttonClass, CARD_CLASS, EYEBROW_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 const PRIMARY_LINK_CLASS = buttonClass();
 const SECONDARY_LINK_CLASS = buttonClass('secondary');
@@ -25,6 +27,23 @@ const STATUS_HEADINGS: Record<OrderStatus, string> = {
   FAILED: 'Payment failed',
   EXPIRED: 'Order expired',
 };
+
+/**
+ * The purchase step of each status. A failed or expired order has none: that purchase is over. A
+ * free order has no "Pay" step, so until it is confirmed it is on its way to "Tickets".
+ */
+function purchaseStep({ status, totalCents }: Order): PurchaseStep | undefined {
+  switch (status) {
+    case 'PENDING_PAYMENT':
+    case 'PROCESSING':
+      return totalCents === 0 ? 'tickets' : 'pay';
+    case 'CONFIRMED':
+      return 'tickets';
+    case 'FAILED':
+    case 'EXPIRED':
+      return undefined;
+  }
+}
 
 const STATUS_PANEL_CLASS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: 'border-sky-300 bg-sky-50 text-sky-950',
@@ -110,6 +129,7 @@ interface OrderDetailsProps {
 function OrderDetails({ order, onDeadline, pollError }: OrderDetailsProps) {
   const { event, status } = order;
   const eventHref = `/events/${event.slug}`;
+  const step = purchaseStep(order);
 
   return (
     <>
@@ -117,6 +137,9 @@ function OrderDetails({ order, onDeadline, pollError }: OrderDetailsProps) {
       <Link to="/orders" className={TEXT_LINK_CLASS}>
         ‹ Your orders
       </Link>
+      {step !== undefined && (
+        <PurchaseSteps current={step} free={order.totalCents === 0} className="mt-6" />
+      )}
       {/* One live region for the whole status, so each change is announced. */}
       <div
         role="status"
@@ -258,31 +281,54 @@ function PendingPayment({ order, onDeadline }: { order: Order; onDeadline: () =>
   );
 }
 
-/** A confirmed order's tickets: place, price, code and a PDF download each. */
+/**
+ * A confirmed order's tickets, each a ticket-style card: the event's title, the place and price,
+ * the code and a PDF download, and the QR code on a stub.
+ */
 function TicketList({ order }: { order: Order }) {
+  const { event } = order;
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       <h3 className="text-lg font-semibold">Your tickets</h3>
-      <ul aria-label="Your tickets" className="flex flex-col divide-y divide-neutral-200">
+      <ul aria-label="Your tickets" className="flex flex-col gap-4">
         {order.items.map((item) => {
           const place = ticketPlace(item);
           return (
             <li
               key={item.inventoryUnitId}
-              className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3"
+              className={`flex flex-col sm:flex-row sm:items-stretch ${CARD_CLASS}`}
             >
-              <span className="grow font-medium">{place}</span>
-              <span className="tabular-nums">{formatTicketPrice(item.priceCents)}</span>
-              {item.ticket !== null && (
-                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-4 text-sm text-neutral-600">
-                  <span>
-                    Ticket code{' '}
-                    <span className="font-mono text-neutral-900">{item.ticket.code}</span>
+              <div className="flex grow flex-col gap-2 p-4">
+                <p className={EYEBROW_CLASS}>{event.title}</p>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="text-lg font-semibold">{place}</span>
+                  <span className="font-mono tabular-nums">
+                    {formatTicketPrice(item.priceCents)}
                   </span>
-                  <a href={ticketPdfUrl(item.ticket.id)} download className={TEXT_LINK_CLASS}>
-                    Download PDF<span className="sr-only">: {place}</span>
-                  </a>
-                </span>
+                </p>
+                {item.ticket !== null && (
+                  <>
+                    <p className="text-sm text-neutral-600">
+                      Ticket code{' '}
+                      <span className="font-mono break-all text-neutral-900">
+                        {item.ticket.code}
+                      </span>
+                    </p>
+                    <a
+                      href={ticketPdfUrl(item.ticket.id)}
+                      download
+                      className={`mt-auto self-start ${TEXT_LINK_CLASS}`}
+                    >
+                      Download PDF<span className="sr-only">: {place}</span>
+                    </a>
+                  </>
+                )}
+              </div>
+              {item.ticket !== null && (
+                // The stub: a dashed tear line between it and the ticket.
+                <div className="flex items-center justify-center border-t border-dashed border-neutral-900 p-4 sm:border-t-0 sm:border-l">
+                  <TicketQr code={item.ticket.code} place={place} />
+                </div>
               )}
             </li>
           );

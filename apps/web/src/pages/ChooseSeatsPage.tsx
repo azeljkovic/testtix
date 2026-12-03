@@ -21,6 +21,7 @@ import { catalogueQueries } from '../catalogue/queries.js';
 import { FormAlert } from '../forms/FormAlert.js';
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { PurchaseSteps } from '../orders/PurchaseSteps.js';
 import { formatDuration, useCountdown } from '../seats/countdown.js';
 import { GaStepper, type QuantitySource } from '../seats/GaStepper.js';
 import { TimeLeft } from '../seats/HeldTickets.js';
@@ -280,6 +281,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
       <Link to={`/events/${event.slug}`} className={TEXT_LINK_CLASS}>
         ‹ Back to the event
       </Link>
+      <PurchaseSteps current="choose" free={event.priceRange.maxCents === 0} className="mt-6" />
       <h1 className="mt-6 text-3xl font-bold tracking-tight">{heading}</h1>
       <p className="mt-2 text-lg text-neutral-700">
         {event.title} ·{' '}
