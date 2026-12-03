@@ -8,9 +8,12 @@ import {
   EventCategorySchema,
   type EventSeating,
   EventSeatingSchema,
+  LOCALE,
   PAGE_SIZE_DEFAULT,
   SORT_ORDERS,
 } from '@testtix/shared';
+
+import { AVAILABILITY_LABELS, CATEGORY_LABELS, SEATING_LABELS } from './format.js';
 
 import type { EventListQuery } from '../api/catalogue.js';
 
@@ -45,6 +48,11 @@ export const DEFAULT_LIST_PARAMS: EventListParams = { q: '', sort: 'date', order
 
 /** The filters a visitor can clear (everything but sort and page). */
 const FILTER_KEYS = ['q', 'category', 'venue', 'seating', 'availability', 'from', 'to'] as const;
+
+export type FilterKey = (typeof FILTER_KEYS)[number];
+
+/** The filters behind the "Filters" disclosure on small screens (all but the search). */
+const PANEL_FILTER_KEYS = FILTER_KEYS.filter((key) => key !== 'q');
 
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -120,7 +128,65 @@ export function dateRangeError({ from, to }: EventListParams): string | undefine
 }
 
 export function hasFilters(params: EventListParams): boolean {
-  return FILTER_KEYS.some((key) => params[key] !== undefined && params[key] !== '');
+  return FILTER_KEYS.some((key) => isSet(params[key]));
+}
+
+/** How many of the filters behind the "Filters" disclosure are set: the "2" of "Filters (2)". */
+export function panelFilterCount(params: EventListParams): number {
+  return PANEL_FILTER_KEYS.filter((key) => isSet(params[key])).length;
+}
+
+/** A search or filter in effect, as an "active filter" chip shows it. */
+export interface ActiveFilter {
+  key: FilterKey;
+  /** "Category: Talk", "From: Dec 1, 2026". */
+  label: string;
+}
+
+const DAY_FORMAT = new Intl.DateTimeFormat(LOCALE, {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+/**
+ * The search and filters in effect, in the order of the form. `venueName` turns a venue slug into
+ * its name (the slug itself while the venues load, or for a venue that isn't listed).
+ */
+export function activeFilters(
+  params: EventListParams,
+  venueName: (slug: string) => string = (slug) => slug,
+): ActiveFilter[] {
+  const labels: { [Key in FilterKey]: (value: NonNullable<EventListParams[Key]>) => string } = {
+    q: (q) => `Search: “${q}”`,
+    category: (category) => `Category: ${CATEGORY_LABELS[category]}`,
+    venue: (venue) => `Venue: ${venueName(venue)}`,
+    seating: (seating) => `Seating: ${SEATING_LABELS[seating]}`,
+    availability: (availability) => `Availability: ${AVAILABILITY_LABELS[availability]}`,
+    from: (from) => `From: ${formatDay(from)}`,
+    to: (to) => `To: ${formatDay(to)}`,
+  };
+  return FILTER_KEYS.flatMap((key) => {
+    const value = params[key];
+    if (!isSet(value)) return [];
+    const label = (labels[key] as (value: string) => string)(value);
+    return [{ key, label }];
+  });
+}
+
+/** The change to the list state that removes one search or filter. */
+export function withoutFilter(key: FilterKey): Partial<EventListParams> {
+  return key === 'q' ? { q: '' } : { [key]: undefined };
+}
+
+function isSet(value: string | undefined): value is string {
+  return value !== undefined && value !== '';
+}
+
+/** "Dec 1, 2026" for `2026-12-01`; the text as it is if it isn't a real day. */
+function formatDay(day: string): string {
+  const date = parseDay(day);
+  return date === undefined ? day : DAY_FORMAT.format(date);
 }
 
 /** Midnight of a `YYYY-MM-DD` day in the browser's time zone, or `undefined` if it isn't a real day. */

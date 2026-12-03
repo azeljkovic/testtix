@@ -191,6 +191,118 @@ describe('event list', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 
+  describe('active filters', () => {
+    const chips = () =>
+      within(screen.getByRole('list', { name: 'Active filters' }))
+        .getAllByRole('button')
+        .map((chip) => chip.textContent);
+
+    it('shows each search and filter as a chip, and none without filters', async () => {
+      const { router } = renderApp('/events?q=echo&venue=riverside-hall&from=2026-12-01&sort=name');
+      await resultsLoaded();
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole('button', { name: 'Remove Venue: Riverside Hall' }),
+        ).toBeInTheDocument();
+      });
+      expect(chips()).toEqual(['Search: “echo”×', 'Venue: Riverside Hall×', 'From: Dec 1, 2026×']);
+
+      await act(() => router.navigate('/events?sort=name'));
+      expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
+    });
+
+    it('removes one filter, goes back to page 1 and moves focus to the next chip', async () => {
+      const requests = mockEventList(() => eventPage([concert], { total: 45 }));
+      const { user, router } = renderApp('/events?q=echo&category=TALK&seating=GA&page=2');
+      await resultsLoaded();
+
+      await user.click(screen.getByRole('button', { name: 'Remove Category: Talk' }));
+
+      expect(router.state.location.search).toBe('?q=echo&seating=GA');
+      expect(select('Category')).toHaveValue('');
+      expect(
+        screen.getByRole('button', { name: 'Remove Seating: General admission' }),
+      ).toHaveFocus();
+      await waitFor(() => {
+        expect(requests.at(-1)?.has('category')).toBe(false);
+      });
+      expect(requests.at(-1)?.get('page')).toBe('1');
+
+      // The last chip hands focus to the one before it.
+      await user.click(screen.getByRole('button', { name: 'Remove Seating: General admission' }));
+      expect(screen.getByRole('button', { name: 'Remove Search: “echo”' })).toHaveFocus();
+    });
+
+    it('removing the search empties the search box', async () => {
+      const { user, router } = renderApp('/events?q=echo&category=TALK');
+      await resultsLoaded();
+
+      await user.click(screen.getByRole('button', { name: 'Remove Search: “echo”' }));
+
+      expect(router.state.location.search).toBe('?category=TALK');
+      expect(searchBox()).toHaveValue('');
+    });
+
+    it('sends focus to the results once the last filter is gone', async () => {
+      const { user, router } = renderApp('/events?availability=ON_SALE&sort=price');
+      await resultsLoaded();
+
+      await user.click(screen.getByRole('button', { name: 'Remove Availability: On sale' }));
+
+      expect(router.state.location.search).toBe('?sort=price');
+      expect(screen.getByRole('heading', { name: 'Results' })).toHaveFocus();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('filters disclosure (small screens)', () => {
+    const disclosure = () => screen.getByRole('button', { name: /^Filters/ });
+
+    it('starts closed and counts the filters behind it, not the search', async () => {
+      renderApp('/events?q=echo&category=TALK&to=2026-12-31');
+      await resultsLoaded();
+
+      expect(disclosure()).toHaveAccessibleName('Filters (2)');
+      expect(disclosure()).toHaveAttribute('aria-expanded', 'false');
+      // Below `md` the panel is `display: none` until opened; search and sort stay outside it.
+      const panel = document.getElementById(disclosure().getAttribute('aria-controls') ?? '');
+      expect(panel).toHaveClass('hidden', 'md:flex');
+      expect(panel).toContainElement(select('Category'));
+      expect(panel).toContainElement(screen.getByLabelText('To'));
+      expect(panel).not.toContainElement(searchBox());
+      expect(panel).not.toContainElement(select('Sort by'));
+    });
+
+    it('opens and closes, and the filters inside still change the URL', async () => {
+      const { user, router } = renderApp('/events');
+      await resultsLoaded();
+      expect(disclosure()).toHaveAccessibleName('Filters');
+
+      await user.click(disclosure());
+      expect(disclosure()).toHaveAttribute('aria-expanded', 'true');
+      const panel = document.getElementById(disclosure().getAttribute('aria-controls') ?? '');
+      expect(panel).not.toHaveClass('hidden');
+
+      await user.selectOptions(select('Seating'), 'General admission');
+      expect(router.state.location.search).toBe('?seating=GA');
+      expect(disclosure()).toHaveAccessibleName('Filters (1)');
+      expect(disclosure()).toHaveAttribute('aria-expanded', 'true');
+
+      await user.click(disclosure());
+      expect(disclosure()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('starts open when the dates in the link can’t be searched', async () => {
+      renderApp('/events?from=2026-12-10&to=2026-12-01');
+
+      expect(await screen.findByRole('button', { name: 'Filters (2)' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
+  });
+
   it('says when no events match the filters', async () => {
     mockEventList();
     renderApp('/events?category=TALK');
