@@ -7,15 +7,10 @@ import { useSession } from '../auth/session.js';
 import { EventCard } from '../catalogue/EventCard.js';
 import { catalogueQueries } from '../catalogue/queries.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { buttonClass, CARD_CLASS, EYEBROW_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /** How many on-sale events the home page shows. */
 export const HOME_EVENT_COUNT = 3;
-
-const PRIMARY_BUTTON =
-  'inline-block rounded-md bg-indigo-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-indigo-800';
-const SECONDARY_BUTTON =
-  'inline-block rounded-md border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 shadow-sm hover:border-indigo-400';
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
 
 export function HomePage() {
   return (
@@ -33,25 +28,23 @@ function Hero() {
   const session = useSession();
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 via-white to-violet-100 px-6 py-12 sm:px-10 sm:py-16">
+    <section className="relative overflow-hidden border border-neutral-900 bg-white px-6 py-12 sm:px-10 sm:py-16">
       <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr]">
         <div>
-          <p className="text-sm font-semibold tracking-wide text-indigo-700 uppercase">
-            Concerts · Talks · Meetups
-          </p>
+          <p className={EYEBROW_CLASS}>Concerts · Talks · Meetups</p>
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
             Tickets for concerts, talks and meetups
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-pretty text-slate-700">
+          <p className="mt-5 max-w-xl text-lg text-pretty text-neutral-700">
             Pick your seats, hold them while you check out, and get your e-tickets by email.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/events" className={PRIMARY_BUTTON}>
+            <Link to="/events" className={buttonClass('primary', 'lg')}>
               Browse events
             </Link>
             {/* Only once we know nobody is logged in, so the button doesn't flash for members. */}
             {session.data === null && (
-              <Link to="/register" className={SECONDARY_BUTTON}>
+              <Link to="/register" className={buttonClass('secondary', 'lg')}>
                 Create an account
               </Link>
             )}
@@ -73,10 +66,10 @@ function TicketIllustration() {
       fill="none"
     >
       <g transform="rotate(-8 160 120)">
-        <Ticket className="text-violet-200" stub="text-violet-300" />
+        <Ticket className="text-yellow-400" stub="text-yellow-600" />
       </g>
       <g transform="translate(14 22) rotate(6 160 120)">
-        <Ticket className="text-indigo-700" stub="text-indigo-500" />
+        <Ticket className="text-neutral-900" stub="text-neutral-500" />
         <g className="text-white" fill="currentColor">
           <rect x="62" y="82" width="120" height="12" rx="6" />
           <rect x="62" y="104" width="84" height="8" rx="4" opacity="0.7" />
@@ -142,7 +135,7 @@ function OnSaleNow() {
         <h2 id="on-sale-heading" className="text-2xl font-bold tracking-tight">
           On sale now
         </h2>
-        <Link to="/events?availability=ON_SALE" className={LINK_CLASS}>
+        <Link to="/events?availability=ON_SALE" className={TEXT_LINK_CLASS}>
           See all events on sale
         </Link>
       </div>
@@ -154,14 +147,14 @@ function OnSaleNow() {
           <EventCardsSkeleton />
         </>
       ) : events.isError ? (
-        <p className="mt-4 text-slate-700">
+        <p className="mt-4 text-neutral-700">
           We couldn’t load the events just now.{' '}
-          <Link to="/events" className={LINK_CLASS}>
+          <Link to="/events" className={TEXT_LINK_CLASS}>
             Browse all events
           </Link>
         </p>
       ) : events.data.items.length === 0 ? (
-        <p className="mt-4 text-slate-700">No events are on sale right now. Check back soon.</p>
+        <p className="mt-4 text-neutral-700">No events are on sale right now. Check back soon.</p>
       ) : (
         <ul aria-labelledby="on-sale-heading" className="mt-6 grid gap-4 md:grid-cols-3">
           {events.data.items.map((event) => (
@@ -182,13 +175,13 @@ function EventCardsSkeleton() {
       {Array.from({ length: HOME_EVENT_COUNT }, (_, index) => (
         <li
           key={index}
-          className="flex h-56 animate-pulse flex-col gap-3 rounded-lg border border-slate-200 p-5 motion-reduce:animate-none"
+          className="flex h-56 animate-pulse flex-col gap-3 border border-neutral-200 p-5 motion-reduce:animate-none"
         >
-          <div className="h-4 w-1/3 rounded bg-slate-200" />
-          <div className="h-6 w-3/4 rounded bg-slate-200" />
-          <div className="h-4 w-1/2 rounded bg-slate-200" />
-          <div className="h-4 w-2/3 rounded bg-slate-200" />
-          <div className="mt-auto h-5 w-1/4 rounded bg-slate-200" />
+          <div className="h-4 w-1/3 bg-neutral-200" />
+          <div className="h-6 w-3/4 bg-neutral-200" />
+          <div className="h-4 w-1/2 bg-neutral-200" />
+          <div className="h-4 w-2/3 bg-neutral-200" />
+          <div className="mt-auto h-5 w-1/4 bg-neutral-200" />
         </li>
       ))}
     </ul>
@@ -242,12 +235,12 @@ function Categories() {
         {CATEGORIES.map(({ category, title, text, icon }) => (
           <li
             key={category}
-            className="relative flex h-full flex-col gap-3 rounded-lg border border-slate-200 bg-white p-5 shadow-sm hover:border-indigo-400"
+            className={`relative flex h-full flex-col gap-3 p-5 hover:bg-yellow-50 ${CARD_CLASS}`}
           >
-            <span className="flex size-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
+            <span className="flex size-11 items-center justify-center bg-yellow-400 text-neutral-900">
               <Icon>{icon}</Icon>
             </span>
-            <h3 className="text-lg font-semibold text-slate-900">
+            <h3 className="text-lg font-semibold text-neutral-900">
               <Link
                 to={`/events?category=${category}`}
                 // The link's ::after covers the card, so a click anywhere opens the list.
@@ -256,7 +249,7 @@ function Categories() {
                 {title}
               </Link>
             </h3>
-            <p className="text-slate-700">{text}</p>
+            <p className="text-neutral-700">{text}</p>
           </li>
         ))}
       </ul>
@@ -283,7 +276,7 @@ function HowItWorks() {
   return (
     <section
       aria-labelledby="how-it-works-heading"
-      className="mt-16 rounded-2xl bg-slate-50 px-6 py-10 sm:px-10"
+      className="mt-16 bg-neutral-50 px-6 py-10 sm:px-10"
     >
       <h2 id="how-it-works-heading" className="text-2xl font-bold tracking-tight">
         How it works
@@ -293,12 +286,12 @@ function HowItWorks() {
           <li key={title} className="flex flex-col gap-2">
             <span
               aria-hidden="true"
-              className="flex size-9 items-center justify-center rounded-full bg-indigo-700 font-bold text-white"
+              className="flex size-9 items-center justify-center bg-neutral-900 font-mono font-semibold text-yellow-400"
             >
               {index + 1}
             </span>
-            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-            <p className="text-slate-700">{text}</p>
+            <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
+            <p className="text-neutral-700">{text}</p>
           </li>
         ))}
       </ol>

@@ -5,6 +5,7 @@ import type { Hold } from '../api/holds.js';
 import { FormAlert } from '../forms/FormAlert.js';
 import { LAST_MINUTE_SECONDS, useCountdown } from './countdown.js';
 import { HeldTickets, TimeLeft } from './HeldTickets.js';
+import { buttonClass } from '../ui/styles.js';
 
 interface HoldPanelProps {
   hold: Hold;
@@ -47,13 +48,13 @@ export function HoldPanel({
   return (
     <section
       aria-labelledby="hold-heading"
-      className="flex flex-col gap-4 rounded-lg border border-emerald-300 bg-emerald-50 p-5 text-slate-700"
+      className="flex flex-col gap-4 border border-emerald-300 bg-emerald-50 p-5 text-neutral-700"
     >
       <h2
         ref={headingRef}
         id="hold-heading"
         tabIndex={-1}
-        className="text-lg font-semibold text-slate-900 focus:outline-none"
+        className="text-lg font-semibold text-neutral-900 focus:outline-none"
       >
         Your tickets are held
       </h2>
@@ -64,10 +65,7 @@ export function HoldPanel({
           : 'Nobody else can take these tickets until the timer runs out.'}
       </p>
       <HeldTickets items={hold.items} totalCents={hold.totalCents} label="Held tickets" />
-      <Link
-        to={checkoutHref}
-        className="rounded-md bg-indigo-700 px-5 py-2.5 text-center font-semibold text-white hover:bg-indigo-800"
-      >
+      <Link to={checkoutHref} className={buttonClass()}>
         Check out
       </Link>
       <p className="text-sm">To change your tickets, release this hold and choose again.</p>
@@ -78,7 +76,7 @@ export function HoldPanel({
           if (!isReleasing) onRelease();
         }}
         aria-disabled={isReleasing || undefined}
-        className="self-start rounded-md border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-100 aria-disabled:cursor-wait aria-disabled:opacity-70"
+        className={`self-start ${buttonClass('secondary')}`}
       >
         {isReleasing ? 'Releasing…' : 'Release hold'}
       </button>

@@ -9,16 +9,17 @@ import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
 import { formatOrderedAt, ORDER_STATUS_LABELS } from '../orders/format.js';
 import { orderQueries } from '../orders/queries.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
+import { Badge, type BadgeTone } from '../ui/Badge.js';
 
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
 const CELL = 'px-3 py-3 text-left align-top';
 
-const BADGE_CLASS: Record<OrderStatus, string> = {
-  PENDING_PAYMENT: 'bg-sky-100 text-sky-900',
-  PROCESSING: 'bg-sky-100 text-sky-900',
-  CONFIRMED: 'bg-emerald-100 text-emerald-900',
-  FAILED: 'bg-red-100 text-red-900',
-  EXPIRED: 'bg-slate-200 text-slate-800',
+const BADGE_TONES: Record<OrderStatus, BadgeTone> = {
+  PENDING_PAYMENT: 'info',
+  PROCESSING: 'info',
+  CONFIRMED: 'success',
+  FAILED: 'danger',
+  EXPIRED: 'neutral',
 };
 
 /** `?page=2`; anything else is page 1. */
@@ -37,13 +38,15 @@ export function OrdersPage() {
     <>
       <PageTitle title="Your orders" />
       <h1 className="text-3xl font-bold tracking-tight">Your orders</h1>
-      <p className="mt-2 text-slate-700">Open a confirmed order to see and download its tickets.</p>
+      <p className="mt-2 text-neutral-700">
+        Open a confirmed order to see and download its tickets.
+      </p>
       <section aria-labelledby="orders-heading" className="mt-8">
         <h2 id="orders-heading" className="sr-only">
           Order list
         </h2>
         {orders.isPending ? (
-          <p role="status" className="text-slate-600">
+          <p role="status" className="text-neutral-600">
             Loading your orders…
           </p>
         ) : orders.isError ? (
@@ -51,18 +54,18 @@ export function OrdersPage() {
             <p className="font-medium">
               We couldn’t load your orders. {errorMessage(orders.error)}
             </p>
-            <button type="button" onClick={() => void orders.refetch()} className={LINK_CLASS}>
+            <button type="button" onClick={() => void orders.refetch()} className={TEXT_LINK_CLASS}>
               Try again
             </button>
           </div>
         ) : orders.data.items.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 text-slate-700">
+          <div className="flex flex-col items-start gap-3 text-neutral-700">
             <p>
               {orders.data.total > 0
                 ? 'There’s nothing on this page.'
                 : 'You haven’t ordered any tickets yet.'}
             </p>
-            <Link to={orders.data.total > 0 ? '/orders' : '/events'} className={LINK_CLASS}>
+            <Link to={orders.data.total > 0 ? '/orders' : '/events'} className={TEXT_LINK_CLASS}>
               {orders.data.total > 0 ? 'Go to the first page' : 'Browse events'}
             </Link>
           </div>
@@ -86,7 +89,7 @@ function OrderTable({ orders }: { orders: OrderSummary[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[44rem] border-collapse">
         <caption className="sr-only">Your orders, newest first</caption>
-        <thead className="border-b border-slate-300 text-sm text-slate-600">
+        <thead className="border-b border-neutral-300 text-sm text-neutral-600">
           <tr>
             <th scope="col" className={CELL}>
               Event
@@ -110,12 +113,12 @@ function OrderTable({ orders }: { orders: OrderSummary[] }) {
         </thead>
         <tbody>
           {orders.map((order) => (
-            <tr key={order.id} className="border-b border-slate-200">
+            <tr key={order.id} className="border-b border-neutral-200">
               <th scope="row" className={`${CELL} font-normal`}>
-                <Link to={`/orders/${order.id}`} className={LINK_CLASS}>
+                <Link to={`/orders/${order.id}`} className={TEXT_LINK_CLASS}>
                   {order.event.title}
                 </Link>
-                <span className="block text-sm text-slate-600">{order.event.venue.name}</span>
+                <span className="block text-sm text-neutral-600">{order.event.venue.name}</span>
               </th>
               <td className={CELL}>
                 <time dateTime={order.event.startsAt}>
@@ -128,11 +131,7 @@ function OrderTable({ orders }: { orders: OrderSummary[] }) {
               <td className={`${CELL} text-right tabular-nums`}>{order.ticketCount}</td>
               <td className={`${CELL} text-right tabular-nums`}>{formatPrice(order.totalCents)}</td>
               <td className={CELL}>
-                <span
-                  className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-medium ${BADGE_CLASS[order.status]}`}
-                >
-                  {ORDER_STATUS_LABELS[order.status]}
-                </span>
+                <Badge tone={BADGE_TONES[order.status]}>{ORDER_STATUS_LABELS[order.status]}</Badge>
               </td>
             </tr>
           ))}

@@ -54,7 +54,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
       }}
       className="flex flex-col gap-1"
     >
-      <label htmlFor={inputId} className="font-medium text-slate-900">
+      <label htmlFor={inputId} className="font-medium text-neutral-900">
         Search
       </label>
       <input
@@ -68,7 +68,7 @@ export function SearchBox({ value, onSearch }: SearchBoxProps) {
         onChange={(event) => {
           setDraft(event.target.value);
         }}
-        className="rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-900"
+        className="border border-neutral-900 bg-white px-3 py-2 text-neutral-900"
       />
     </form>
   );

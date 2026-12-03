@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { ForbiddenPage } from '../pages/ForbiddenPage.js';
 import { authPagePath } from './redirect.js';
 import { useSession } from './session.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /**
  * Route guard for a layout route: renders the child routes for a logged-in user (with `role`, if
@@ -24,7 +25,7 @@ export function RequireAuth({ role }: { role?: Role }) {
         <button
           type="button"
           onClick={() => void session.refetch()}
-          className="mt-2 font-medium text-indigo-700 underline underline-offset-4"
+          className={`mt-2 ${TEXT_LINK_CLASS}`}
         >
           Try again
         </button>

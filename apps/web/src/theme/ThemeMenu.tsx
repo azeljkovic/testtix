@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 
 import { setTheme, type Theme, THEMES, useTheme } from './theme.js';
+import { MENU_ITEM_CLASS } from '../ui/styles.js';
 
 const LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
 
@@ -43,9 +44,6 @@ const ICONS: Record<Theme, ReactNode> = {
   ),
 };
 
-const ITEM_CLASS =
-  'flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-slate-800 outline-none data-[focused]:bg-indigo-50 data-[focused]:text-indigo-800';
-
 /** An icon button in the header showing the current colour theme, with a menu to change it. */
 export function ThemeMenu() {
   const theme = useTheme();
@@ -55,13 +53,13 @@ export function ThemeMenu() {
       <Button
         // The icon shows the current choice; the name says it too.
         aria-label={`Theme: ${LABELS[theme]}`}
-        className="rounded-md p-1.5 text-slate-700 hover:bg-slate-100 hover:text-indigo-700"
+        className="border border-neutral-600 p-1.5 text-white hover:border-white"
       >
         {ICONS[theme]}
       </Button>
       <Popover
         placement="bottom end"
-        className="min-w-40 rounded-md border border-slate-200 bg-white p-1 shadow-lg"
+        className="min-w-40 border border-neutral-900 bg-white p-1 shadow-lg"
       >
         {/* Named by the button (React Aria's aria-labelledby). */}
         <Menu
@@ -75,7 +73,12 @@ export function ThemeMenu() {
           className="outline-none"
         >
           {THEMES.map((option) => (
-            <MenuItem key={option} id={option} textValue={LABELS[option]} className={ITEM_CLASS}>
+            <MenuItem
+              key={option}
+              id={option}
+              textValue={LABELS[option]}
+              className={MENU_ITEM_CLASS}
+            >
               {({ isSelected }) => (
                 <>
                   {ICONS[option]}

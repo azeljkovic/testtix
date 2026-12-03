@@ -30,7 +30,7 @@ function priceText(prices: SeatMapGaSection['prices']): string {
 }
 
 const STEP_BUTTON_CLASS =
-  'flex size-10 items-center justify-center text-xl font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900 aria-disabled:cursor-not-allowed aria-disabled:text-slate-400 aria-disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent';
+  'flex size-10 items-center justify-center text-xl font-semibold text-neutral-900 hover:bg-yellow-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900 aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent disabled:cursor-not-allowed disabled:text-neutral-400 disabled:hover:bg-transparent';
 
 /**
  * A general-admission section: a quantity stepper instead of a seat grid. It is a hand-built ARIA
@@ -90,12 +90,12 @@ export function GaStepper({ section, quantity, max, selectable, onChange }: GaSt
       <h2 id={headingId} className="text-xl font-semibold">
         {section.name}
       </h2>
-      <p className="text-sm text-slate-600">General admission: no assigned seats.</p>
-      <label htmlFor={inputId} className="font-medium text-slate-900">
+      <p className="text-sm text-neutral-600">General admission: no assigned seats.</p>
+      <label htmlFor={inputId} className="font-medium text-neutral-900">
         {section.name} tickets
       </label>
       <div
-        className={`flex items-stretch self-start overflow-hidden rounded-md border border-slate-400 ${disabled ? 'bg-slate-100' : 'bg-white'}`}
+        className={`flex items-stretch self-start overflow-hidden border border-neutral-900 ${disabled ? 'bg-neutral-100' : 'bg-white'}`}
       >
         <button
           type="button"
@@ -126,7 +126,7 @@ export function GaStepper({ section, quantity, max, selectable, onChange }: GaSt
           }}
           onBlur={commit}
           onKeyDown={onKeyDown}
-          className="w-16 border-x border-slate-300 bg-transparent text-center text-lg tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-slate-900 disabled:text-slate-500"
+          className="w-16 border-x border-neutral-300 bg-transparent text-center text-lg tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900 disabled:text-neutral-500"
         />
         <button
           type="button"
@@ -141,7 +141,7 @@ export function GaStepper({ section, quantity, max, selectable, onChange }: GaSt
           <span aria-hidden="true">+</span>
         </button>
       </div>
-      <p id={descriptionId} className="text-sm text-slate-600">
+      <p id={descriptionId} className="text-sm text-neutral-600">
         {description}
       </p>
     </section>

@@ -17,8 +17,8 @@ import { Pagination } from '../catalogue/Pagination.js';
 import { catalogueQueries } from '../catalogue/queries.js';
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
 const SKELETON_CARDS = 6;
 
 /** The public event list: search, filters, sort and pages, all kept in the URL query. */
@@ -68,7 +68,7 @@ export function EventsPage() {
           >
             Results
           </h2>
-          <p role="status" className="text-slate-600">
+          <p role="status" className="text-neutral-600">
             {rangeError !== undefined
               ? 'Fix the dates to see events.'
               : events.isPending
@@ -89,16 +89,16 @@ export function EventsPage() {
         ) : events.isError ? (
           <div
             role="alert"
-            className="mt-4 flex flex-col items-start gap-3 rounded-md border border-red-300 bg-red-50 p-4 text-red-900"
+            className="mt-4 flex flex-col items-start gap-3 border border-red-300 bg-red-50 p-4 text-red-900"
           >
             <p className="font-medium">We couldn’t load the events. {errorMessage(events.error)}</p>
-            <button type="button" onClick={() => void events.refetch()} className={LINK_CLASS}>
+            <button type="button" onClick={() => void events.refetch()} className={TEXT_LINK_CLASS}>
               Try again
             </button>
           </div>
         ) : events.data.items.length === 0 ? (
           events.data.total > 0 ? (
-            <div className="mt-4 flex flex-col items-start gap-2 text-slate-700">
+            <div className="mt-4 flex flex-col items-start gap-2 text-neutral-700">
               <p>
                 There’s no page {params.page}: these results have{' '}
                 {events.data.totalPages === 1
@@ -106,17 +106,17 @@ export function EventsPage() {
                   : `${String(events.data.totalPages)} pages`}
                 .
               </p>
-              <Link to={hrefFor(events.data.totalPages)} className={LINK_CLASS}>
+              <Link to={hrefFor(events.data.totalPages)} className={TEXT_LINK_CLASS}>
                 Go to the last page
               </Link>
             </div>
           ) : hasFilters(params) ? (
-            <div className="mt-4 flex flex-col items-start gap-2 text-slate-700">
+            <div className="mt-4 flex flex-col items-start gap-2 text-neutral-700">
               <p>No events match your search and filters.</p>
               <p>Try other filters, or clear them to see every event.</p>
             </div>
           ) : (
-            <p className="mt-4 text-slate-700">No events are on sale yet. Check back soon.</p>
+            <p className="mt-4 text-neutral-700">No events are on sale yet. Check back soon.</p>
           )
         ) : (
           <>
@@ -155,13 +155,13 @@ function EventListSkeleton() {
       {Array.from({ length: SKELETON_CARDS }, (_, index) => (
         <li
           key={index}
-          className="flex animate-pulse flex-col gap-3 rounded-lg border border-slate-200 p-5 motion-reduce:animate-none"
+          className="flex animate-pulse flex-col gap-3 border border-neutral-200 p-5 motion-reduce:animate-none"
         >
-          <div className="h-4 w-1/3 rounded bg-slate-200" />
-          <div className="h-6 w-3/4 rounded bg-slate-200" />
-          <div className="h-4 w-1/2 rounded bg-slate-200" />
-          <div className="h-4 w-2/3 rounded bg-slate-200" />
-          <div className="mt-2 h-5 w-1/4 rounded bg-slate-200" />
+          <div className="h-4 w-1/3 bg-neutral-200" />
+          <div className="h-6 w-3/4 bg-neutral-200" />
+          <div className="h-4 w-1/2 bg-neutral-200" />
+          <div className="h-4 w-2/3 bg-neutral-200" />
+          <div className="mt-2 h-5 w-1/4 bg-neutral-200" />
         </li>
       ))}
     </ul>

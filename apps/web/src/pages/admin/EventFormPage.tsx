@@ -63,11 +63,11 @@ export function NewEventPage() {
         ‹ All events
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">New event</h1>
-      <p className="mt-2 text-slate-600">
+      <p className="mt-2 text-neutral-600">
         The event starts as a draft. Release a batch of tickets, then publish it.
       </p>
       {venues.isPending ? (
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-neutral-600">
           Loading venues…
         </p>
       ) : venues.isError ? (
@@ -98,13 +98,13 @@ export function EditEventPage() {
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">Edit event</h1>
       {event.isPending || venues.isPending ? (
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-neutral-600">
           Loading…
         </p>
       ) : venues.isError ? (
         <LoadError message={errorMessage(venues.error)} retry={() => void venues.refetch()} />
       ) : event.data.status === 'CANCELLED' ? (
-        <p className="mt-6 text-slate-700">A cancelled event can’t be changed.</p>
+        <p className="mt-6 text-neutral-700">A cancelled event can’t be changed.</p>
       ) : (
         <EventForm venues={venues.data} event={event.data} />
       )}
@@ -231,9 +231,9 @@ function EventForm({ venues, event }: EventFormProps) {
         ))}
       </SelectField>
 
-      <fieldset className="flex flex-col gap-5 rounded-lg border border-slate-200 p-4">
-        <legend className="px-1 font-semibold text-slate-900">When</legend>
-        <p className="text-sm text-slate-600">
+      <fieldset className="flex flex-col gap-5 border border-neutral-200 p-4">
+        <legend className="px-1 font-semibold text-neutral-900">When</legend>
+        <p className="text-sm text-neutral-600">
           {timeZone === undefined
             ? 'Times are in the venue’s time zone. Choose a venue first.'
             : `Times are in the venue’s time zone, ${timeZone}.`}
@@ -248,8 +248,8 @@ function EventForm({ venues, event }: EventFormProps) {
         />
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5 rounded-lg border border-slate-200 p-4">
-        <legend className="px-1 font-semibold text-slate-900">Ticket rules</legend>
+      <fieldset className="flex flex-col gap-5 border border-neutral-200 p-4">
+        <legend className="px-1 font-semibold text-neutral-900">Ticket rules</legend>
         <TextField
           control={control}
           name="holdDurationSec"
@@ -266,8 +266,8 @@ function EventForm({ venues, event }: EventFormProps) {
         />
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5 rounded-lg border border-slate-200 p-4">
-        <legend className="px-1 font-semibold text-slate-900">Ticket drop</legend>
+      <fieldset className="flex flex-col gap-5 border border-neutral-200 p-4">
+        <legend className="px-1 font-semibold text-neutral-900">Ticket drop</legend>
         <CheckboxField
           control={control}
           name="waitingRoomEnabled"

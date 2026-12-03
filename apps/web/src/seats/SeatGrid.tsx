@@ -104,7 +104,7 @@ export function SeatGrid({ section, selected, selectable, onToggle }: SeatGridPr
       <h2 id={headingId} className="text-xl font-semibold">
         {section.name}
       </h2>
-      <p id={descriptionId} className="text-sm text-slate-600">
+      <p id={descriptionId} className="text-sm text-neutral-600">
         {section.available.toString()} of {seatCount.toString()} seats available
         {prices !== undefined && ` · ${prices}`}
       </p>
@@ -125,7 +125,7 @@ export function SeatGrid({ section, selected, selectable, onToggle }: SeatGridPr
             <div key={row.label} role="row" className="flex items-center gap-1">
               <div
                 role="rowheader"
-                className="w-8 shrink-0 pr-1 text-right text-xs font-medium text-slate-600"
+                className="w-8 shrink-0 pr-1 text-right text-xs font-medium text-neutral-600"
               >
                 <span className="sr-only">Row </span>
                 {row.label}
@@ -144,7 +144,7 @@ export function SeatGrid({ section, selected, selectable, onToggle }: SeatGridPr
                     aria-disabled={selectable && !pickable ? true : undefined}
                     data-row={rowIndex}
                     data-col={col}
-                    className={`${seatGlyphClass(state)} ${pickable ? 'cursor-pointer hover:ring-2 hover:ring-indigo-300' : 'cursor-default'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900`}
+                    className={`${seatGlyphClass(state)} ${pickable ? 'cursor-pointer hover:ring-2 hover:ring-yellow-400' : 'cursor-default'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900`}
                   >
                     <SeatGlyphContent state={state} number={seat.number} />
                   </div>

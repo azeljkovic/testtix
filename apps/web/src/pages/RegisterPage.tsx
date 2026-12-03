@@ -10,6 +10,7 @@ import { showSubmitError } from '../forms/form-errors.js';
 import { SubmitButton } from '../forms/SubmitButton.js';
 import { TextField } from '../forms/TextField.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams();
@@ -58,12 +59,9 @@ export function RegisterPage() {
         />
         <SubmitButton isPending={formState.isSubmitting}>Create account</SubmitButton>
       </form>
-      <p className="mt-6 text-slate-600">
+      <p className="mt-6 text-neutral-600">
         Already have an account?{' '}
-        <Link
-          to={authPagePath('/login', redirectParam ?? '/')}
-          className="font-medium text-indigo-700 underline underline-offset-4"
-        >
+        <Link to={authPagePath('/login', redirectParam ?? '/')} className={TEXT_LINK_CLASS}>
           Log in
         </Link>
       </p>

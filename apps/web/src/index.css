@@ -18,9 +18,16 @@
   }
 }
 
+/* IBM Plex (loaded by src/ui/fonts.ts), with system fonts of similar width while it loads. */
+@theme {
+  --font-sans:
+    'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 @layer base {
   html {
-    @apply bg-white text-slate-900 antialiased;
+    @apply bg-stone-100 text-neutral-900 antialiased;
     color-scheme: light dark;
   }
 
@@ -35,7 +42,13 @@
   /* One visible focus style for every focusable element, including React Aria components. */
   :focus-visible,
   [data-focus-visible] {
-    @apply outline-2 outline-offset-2 outline-indigo-600;
+    @apply outline-2 outline-offset-2 outline-neutral-900;
+  }
+
+  /* On the black header and other dark bars, the ring is yellow so it stays visible. */
+  .on-dark :focus-visible,
+  .on-dark [data-focus-visible] {
+    @apply outline-yellow-400;
   }
 }
 

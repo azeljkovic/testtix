@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef } from 'react';
 
 import { formatTicketPrice, ticketCount } from '../catalogue/format.js';
 import { type SelectedSeat, type SelectionSummary as Summary, seatPlace } from './selection.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
 interface SelectionSummaryProps {
   summary: Summary;
@@ -16,7 +17,7 @@ interface SelectionSummaryProps {
   children?: ReactNode;
 }
 
-const REMOVE_CLASS = 'text-sm font-medium text-indigo-700 underline underline-offset-4';
+const REMOVE_CLASS = `text-sm ${TEXT_LINK_CLASS}`;
 
 /** The picked seats and GA places with their prices, the ticket count and the running total. */
 export function SelectionSummary({
@@ -43,20 +44,20 @@ export function SelectionSummary({
   return (
     <section
       aria-labelledby="selection-heading"
-      className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-slate-50 p-5 text-slate-700"
+      className="flex flex-col gap-4 border border-neutral-200 bg-neutral-50 p-5 text-neutral-700"
     >
       <h2
         ref={headingRef}
         id="selection-heading"
         tabIndex={-1}
-        className="text-lg font-semibold text-slate-900 focus:outline-none"
+        className="text-lg font-semibold text-neutral-900 focus:outline-none"
       >
         Your selection
       </h2>
       {count === 0 ? (
         <p>No tickets chosen yet.</p>
       ) : (
-        <ul aria-label="Chosen tickets" className="flex flex-col divide-y divide-slate-200">
+        <ul aria-label="Chosen tickets" className="flex flex-col divide-y divide-neutral-200">
           {seats.map((selected) => {
             const place = seatPlace(
               selected.section.name,
@@ -100,13 +101,13 @@ export function SelectionSummary({
           ))}
         </ul>
       )}
-      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-slate-300 pt-3">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t border-neutral-300 pt-3">
         <dt>Tickets</dt>
         <dd className="text-right tabular-nums">
           {count.toString()} of {maxTickets.toString()}
         </dd>
-        <dt className="font-semibold text-slate-900">Total</dt>
-        <dd className="text-right font-semibold text-slate-900 tabular-nums">
+        <dt className="font-semibold text-neutral-900">Total</dt>
+        <dd className="text-right font-semibold text-neutral-900 tabular-nums">
           {formatPrice(totalCents)}
         </dd>
       </dl>

@@ -13,6 +13,7 @@ import { AVAILABILITY_LABELS, CATEGORY_LABELS, SEATING_LABELS } from './format.j
 import { dateRangeError, type EventListParams, hasFilters, type SortOrder } from './list-params.js';
 import { catalogueQueries } from './queries.js';
 import { SearchBox } from './SearchBox.js';
+import { buttonClass, PANEL_CLASS } from '../ui/styles.js';
 
 const SORT_OPTIONS = [
   { value: 'date-asc', label: 'Date, soonest first' },
@@ -23,7 +24,7 @@ const SORT_OPTIONS = [
   { value: 'name-desc', label: 'Name, Z to A' },
 ] as const;
 
-const FIELD_CLASS = 'rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-900';
+const FIELD_CLASS = 'border border-neutral-900 bg-white px-3 py-2 text-neutral-900';
 
 interface EventFiltersProps {
   params: EventListParams;
@@ -47,7 +48,7 @@ export function EventFilters({ params, onChange, onClear }: EventFiltersProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+    <div className={`flex flex-col gap-4 p-4 ${PANEL_CLASS}`}>
       <SearchBox
         value={params.q}
         onSearch={(q) => {
@@ -151,11 +152,7 @@ export function EventFilters({ params, onChange, onClear }: EventFiltersProps) {
           ))}
         </SelectField>
         {hasFilters(params) && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="rounded-md border border-slate-400 bg-white px-4 py-2 font-medium text-slate-800 hover:bg-slate-100"
-          >
+          <button type="button" onClick={onClear} className={buttonClass('secondary')}>
             Clear filters
           </button>
         )}
@@ -175,7 +172,7 @@ function SelectField({ label, value, onChange, children }: SelectFieldProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-medium text-slate-900">
+      <label htmlFor={id} className="font-medium text-neutral-900">
         {label}
       </label>
       <select
@@ -205,7 +202,7 @@ function DateField({ label, value, min, errorId, onChange }: DateFieldProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="font-medium text-slate-900">
+      <label htmlFor={id} className="font-medium text-neutral-900">
         {label}
       </label>
       <input

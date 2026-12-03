@@ -49,7 +49,7 @@ export function AdminEventsPage() {
       </div>
 
       <div className="mt-6 flex flex-col gap-1">
-        <label htmlFor={statusId} className="font-medium text-slate-900">
+        <label htmlFor={statusId} className="font-medium text-neutral-900">
           Status
         </label>
         <select
@@ -59,7 +59,7 @@ export function AdminEventsPage() {
             const status = EventStatusSchema.safeParse(event.target.value).data;
             setSearchParams(new URLSearchParams(toSearch({ status, page: 1 })));
           }}
-          className="w-56 rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-900"
+          className="w-56 border border-neutral-900 bg-white px-3 py-2 text-neutral-900"
         >
           <option value="">All statuses</option>
           {EVENT_STATUSES.map((status) => (
@@ -75,7 +75,7 @@ export function AdminEventsPage() {
           Event list
         </h2>
         {events.isPending ? (
-          <p role="status" className="text-slate-600">
+          <p role="status" className="text-neutral-600">
             Loading events…
           </p>
         ) : events.isError ? (
@@ -86,7 +86,7 @@ export function AdminEventsPage() {
             </button>
           </div>
         ) : events.data.items.length === 0 ? (
-          <p className="text-slate-700">
+          <p className="text-neutral-700">
             {events.data.total > 0
               ? 'There’s nothing on this page.'
               : params.status === undefined
@@ -113,7 +113,7 @@ function EventTable({ events }: { events: AdminEventSummary[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[44rem] border-collapse">
         <caption className="sr-only">Events, by start time</caption>
-        <thead className="border-b border-slate-300 text-sm text-slate-600">
+        <thead className="border-b border-neutral-300 text-sm text-neutral-600">
           <tr>
             <th scope="col" className={TABLE_CELL}>
               Event
@@ -134,19 +134,19 @@ function EventTable({ events }: { events: AdminEventSummary[] }) {
         </thead>
         <tbody>
           {events.map((event) => (
-            <tr key={event.id} className="border-b border-slate-200">
+            <tr key={event.id} className="border-b border-neutral-200">
               <th scope="row" className={`${TABLE_CELL} font-normal`}>
                 <Link to={`/admin/events/${event.id}`} className={LINK_CLASS}>
                   {event.title}
                 </Link>
-                <span className="block text-sm text-slate-600">{event.performer}</span>
+                <span className="block text-sm text-neutral-600">{event.performer}</span>
               </th>
               <td className={TABLE_CELL}>
                 {formatEventDateTime(event.startsAt, event.venue.timezone)}
               </td>
               <td className={TABLE_CELL}>
                 {event.venue.name}
-                <span className="block text-sm text-slate-600">{event.venue.city}</span>
+                <span className="block text-sm text-neutral-600">{event.venue.city}</span>
               </td>
               <td className={TABLE_CELL}>
                 <StatusBadge status={event.status} />

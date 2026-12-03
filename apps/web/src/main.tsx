@@ -1,4 +1,5 @@
 import './csp.js';
+import './ui/fonts.js';
 import './index.css';
 
 import { StrictMode } from 'react';

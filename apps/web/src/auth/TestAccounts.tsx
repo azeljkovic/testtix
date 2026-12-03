@@ -84,12 +84,12 @@ export function TestAccounts() {
   return (
     <section
       aria-labelledby="test-accounts-heading"
-      className="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-5"
+      className="mt-10 border border-neutral-200 bg-neutral-50 p-5"
     >
       <h2 id="test-accounts-heading" className="text-lg font-semibold">
         Test accounts
       </h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="mt-1 text-sm text-neutral-600">
         Seeded accounts for testing. Everyone using this server shares them.
       </p>
       <ul className="mt-4 flex flex-col gap-4">
@@ -102,7 +102,7 @@ export function TestAccounts() {
           return (
             <li key={account.email}>
               <h3 className="font-medium">{title}</h3>
-              <p className="text-sm text-slate-600">{purpose}</p>
+              <p className="text-sm text-neutral-600">{purpose}</p>
               <dl className="mt-1.5 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
                 {fields.map(({ field, label, value }) => {
                   const key = `${account.email}:${field}`;
@@ -110,9 +110,9 @@ export function TestAccounts() {
                   const done = checked === key;
                   return (
                     <div key={field} className="contents">
-                      <dt className="text-slate-600">{label}</dt>
+                      <dt className="text-neutral-600">{label}</dt>
                       <dd className="min-w-0">
-                        <code className="font-mono break-all text-slate-900 select-all">
+                        <code className="font-mono break-all text-neutral-900 select-all">
                           {value}
                         </code>
                       </dd>
@@ -121,7 +121,7 @@ export function TestAccounts() {
                           type="button"
                           aria-label={`Copy ${what}`}
                           onClick={() => void copy(key, value, what)}
-                          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-200 hover:text-indigo-700"
+                          className="p-1.5 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-900"
                         >
                           <CopyIcon done={done} />
                         </button>
@@ -136,7 +136,7 @@ export function TestAccounts() {
       </ul>
       <p
         role="status"
-        className={`mt-4 min-h-5 text-sm ${status?.ok === false ? 'text-red-700' : 'text-slate-600'}`}
+        className={`mt-4 min-h-5 text-sm ${status?.ok === false ? 'text-red-700' : 'text-neutral-600'}`}
       >
         {status?.message}
       </p>

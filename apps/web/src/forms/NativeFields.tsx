@@ -6,9 +6,9 @@ import { type Control, Controller, type FieldValues, type Path } from 'react-hoo
 // browsers and are what testers expect to drive. Labels, help text and errors are linked by ID.
 
 const CONTROL_CLASS =
-  'rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-900 aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600';
-const LABEL_CLASS = 'font-medium text-slate-900';
-const DESCRIPTION_CLASS = 'text-sm text-slate-600';
+  'border border-neutral-900 bg-white px-3 py-2 text-neutral-900 aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600';
+const LABEL_CLASS = 'font-medium text-neutral-900';
+const DESCRIPTION_CLASS = 'text-sm text-neutral-600';
 const ERROR_CLASS = 'text-sm font-medium text-red-700';
 
 interface NativeFieldProps<Values extends FieldValues, Transformed = Values> {
@@ -152,7 +152,7 @@ export function CheckboxField<Values extends FieldValues, Transformed = Values>(
             onBlur={field.onBlur}
             disabled={isDisabled}
             aria-describedby={description === undefined ? undefined : `${id}-description`}
-            className="mt-1 size-4 accent-indigo-700"
+            className="mt-1 size-4 accent-neutral-900"
           />
           <div className="flex flex-col">
             <label htmlFor={id} className={LABEL_CLASS}>

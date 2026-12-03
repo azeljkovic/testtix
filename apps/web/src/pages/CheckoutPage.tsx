@@ -20,8 +20,7 @@ import { orderQueries } from '../orders/queries.js';
 import { useCountdown } from '../seats/countdown.js';
 import { HeldTickets, TimeLeft } from '../seats/HeldTickets.js';
 import { seatQueries } from '../seats/queries.js';
-
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
+import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 const CHECKOUT_ERRORS = {
   EMAIL_NOT_VERIFIED: 'Verify your email address before you check out.',
@@ -51,12 +50,12 @@ export function CheckoutPage() {
       <>
         <PageTitle title="Checkout unavailable" />
         <h1 className="text-3xl font-bold tracking-tight">We couldn’t load your checkout</h1>
-        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
           <p>{errorMessage(error)}</p>
           <button
             type="button"
             onClick={() => void (event.isError ? event.refetch() : hold.refetch())}
-            className={LINK_CLASS}
+            className={TEXT_LINK_CLASS}
           >
             Try again
           </button>
@@ -68,7 +67,7 @@ export function CheckoutPage() {
     return (
       <>
         <PageTitle title="Loading checkout" />
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           Loading your tickets…
         </p>
       </>
@@ -91,11 +90,11 @@ function Checkout({ event, hold }: { event: CatalogueEvent; hold: Hold | null })
   return (
     <>
       <PageTitle title={`Check out: ${event.title}`} />
-      <Link to={seatsHref} className={LINK_CLASS}>
+      <Link to={seatsHref} className={TEXT_LINK_CLASS}>
         ‹ Back to the seat map
       </Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight">Check out</h1>
-      <p className="mt-2 text-lg text-slate-700">
+      <p className="mt-2 text-lg text-neutral-700">
         {event.title} ·{' '}
         <time dateTime={event.startsAt}>
           {formatEventDateTime(event.startsAt, event.venue.timezone)}
@@ -105,24 +104,24 @@ function Checkout({ event, hold }: { event: CatalogueEvent; hold: Hold | null })
       {expired ? (
         <div
           role="alert"
-          className="mt-6 flex flex-col items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-950"
+          className="mt-6 flex flex-col items-start gap-3 border border-amber-300 bg-amber-50 p-4 text-amber-950"
         >
           <p className="font-semibold">Your hold expired</p>
           <p>The tickets were released before you paid. Choose your tickets and hold them again.</p>
-          <Link to={seatsHref} className={LINK_CLASS}>
+          <Link to={seatsHref} className={TEXT_LINK_CLASS}>
             Choose tickets again
           </Link>
         </div>
       ) : hold === null ? (
         <div className="mt-6 flex flex-col items-start gap-3">
-          <p className="text-slate-700">
+          <p className="text-neutral-700">
             You have no tickets on hold for this event. If you’ve just paid, your order is in your
             orders.
           </p>
-          <Link to={seatsHref} className={LINK_CLASS}>
+          <Link to={seatsHref} className={TEXT_LINK_CLASS}>
             Choose tickets
           </Link>
-          <Link to="/orders" className={LINK_CLASS}>
+          <Link to="/orders" className={TEXT_LINK_CLASS}>
             Your orders
           </Link>
         </div>
@@ -213,14 +212,14 @@ function HoldCheckout({
           items={hold.items}
           totalCents={hold.totalCents}
           label="Tickets in this order"
-          tone="slate"
+          tone="neutral"
         />
       </section>
       <section
         aria-labelledby="checkout-payment-heading"
-        className="flex flex-col gap-4 self-start rounded-lg border border-emerald-300 bg-emerald-50 p-5 text-slate-700"
+        className="flex flex-col gap-4 self-start border border-emerald-300 bg-emerald-50 p-5 text-neutral-700"
       >
-        <h2 id="checkout-payment-heading" className="text-lg font-semibold text-slate-900">
+        <h2 id="checkout-payment-heading" className="text-lg font-semibold text-neutral-900">
           {free ? 'Confirm your order' : 'Payment'}
         </h2>
         <TimeLeft seconds={left} label="Time left to pay" />
@@ -237,7 +236,7 @@ function HoldCheckout({
             onClick={() => {
               if (!busy) checkout.mutate();
             }}
-            className="rounded-md bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800 aria-disabled:cursor-wait aria-disabled:opacity-70"
+            className={buttonClass()}
           >
             {redirecting
               ? 'Opening the payment page…'
@@ -251,7 +250,7 @@ function HoldCheckout({
           session !== undefined &&
           session !== null && (
             <div className="flex flex-col gap-3 border-t border-emerald-300 pt-4">
-              <h3 className="font-semibold text-slate-900">Verify your email address</h3>
+              <h3 className="font-semibold text-neutral-900">Verify your email address</h3>
               <p className="text-sm">
                 We sent a verification link to {session.user.email}. Verify your address, then come
                 back to check out: your tickets stay held until the timer runs out.

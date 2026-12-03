@@ -21,8 +21,7 @@ import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
 import { queuePath } from '../waiting-room/admission.js';
 import { SalesCountdown } from '../waiting-room/SalesCountdown.js';
-
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
+import { buttonClass, EYEBROW_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /** One published event: when and where, prices, ticket availability per section. */
 export function EventDetailPage() {
@@ -34,7 +33,7 @@ export function EventDetailPage() {
       <>
         <PageTitle title="Loading event" />
         <BackLink />
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-neutral-600">
           Loading event…
         </p>
         <DetailSkeleton />
@@ -47,10 +46,10 @@ export function EventDetailPage() {
         <>
           <PageTitle title="Event not found" />
           <h1 className="text-3xl font-bold tracking-tight">Event not found</h1>
-          <p className="mt-4 text-slate-600">
+          <p className="mt-4 text-neutral-600">
             There’s no event at this address. It may have been unpublished or cancelled.
           </p>
-          <Link to="/events" className={`mt-6 inline-block ${LINK_CLASS}`}>
+          <Link to="/events" className={`mt-6 inline-block ${TEXT_LINK_CLASS}`}>
             Browse all events
           </Link>
         </>
@@ -61,9 +60,9 @@ export function EventDetailPage() {
         <PageTitle title="Event unavailable" />
         <BackLink />
         <h1 className="mt-6 text-3xl font-bold tracking-tight">We couldn’t load this event</h1>
-        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
           <p>{errorMessage(event.error)}</p>
-          <button type="button" onClick={() => void event.refetch()} className={LINK_CLASS}>
+          <button type="button" onClick={() => void event.refetch()} className={TEXT_LINK_CLASS}>
             Try again
           </button>
         </div>
@@ -88,13 +87,13 @@ function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
       <PageTitle title={event.title} />
       <BackLink />
       <article aria-labelledby="event-title" className="mt-6">
-        <p className="text-sm font-medium tracking-wide text-indigo-700 uppercase">
+        <p className={EYEBROW_CLASS}>
           {CATEGORY_LABELS[event.category]} · {SEATING_LABELS[event.seating]}
         </p>
         <h1 id="event-title" className="mt-1 text-3xl font-bold tracking-tight">
           {event.title}
         </h1>
-        <p className="mt-2 text-lg text-slate-700">{event.performer}</p>
+        <p className="mt-2 text-lg text-neutral-700">{event.performer}</p>
 
         <div className="mt-8 grid gap-8 md:grid-cols-[1fr_20rem]">
           <dl className="grid grid-cols-[auto_1fr] content-start gap-x-6 gap-y-3">
@@ -123,7 +122,7 @@ function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
           <h2 id="about-heading" className="text-xl font-semibold">
             About this event
           </h2>
-          <p className="mt-3 max-w-3xl whitespace-pre-line text-slate-700">{event.description}</p>
+          <p className="mt-3 max-w-3xl whitespace-pre-line text-neutral-700">{event.description}</p>
         </section>
 
         <AvailabilityTable event={event} />
@@ -135,8 +134,8 @@ function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
 function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
     <>
-      <dt className="font-medium text-slate-600">{term}</dt>
-      <dd className="text-slate-900">{children}</dd>
+      <dt className="font-medium text-neutral-600">{term}</dt>
+      <dd className="text-neutral-900">{children}</dd>
     </>
   );
 }
@@ -149,8 +148,7 @@ function nextRelease(event: CatalogueEvent): string | undefined {
   return dates.sort()[0];
 }
 
-const PRIMARY_LINK_CLASS =
-  'mt-1 inline-block rounded-md bg-indigo-700 px-5 py-3 text-center font-semibold text-white hover:bg-indigo-800';
+const PRIMARY_LINK_CLASS = `mt-1 ${buttonClass('primary', 'lg')}`;
 
 /**
  * The sales state, and the way to buy while the event is on sale. A ticket drop's way in is its
@@ -230,10 +228,10 @@ function TicketsCallToAction({ event, onSalesOpen }: EventDetailsProps) {
   return (
     <section
       aria-labelledby="tickets-heading"
-      className="flex flex-col items-stretch gap-3 self-start rounded-lg border border-slate-200 bg-slate-50 p-5 text-slate-700"
+      className="flex flex-col items-stretch gap-3 self-start border border-neutral-200 bg-neutral-50 p-5 text-neutral-700"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="tickets-heading" className="text-lg font-semibold text-slate-900">
+        <h2 id="tickets-heading" className="text-lg font-semibold text-neutral-900">
           Tickets
         </h2>
         <AvailabilityBadge availability={event.availability} />
@@ -254,7 +252,7 @@ function AvailabilityTable({ event }: { event: CatalogueEvent }) {
       <h2 id="availability-heading" className="text-xl font-semibold">
         Ticket availability
       </h2>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="mt-1 text-sm text-neutral-600">
         Released tickets only. Times are the venue’s local time.
       </p>
       <div className="mt-3 overflow-x-auto">
@@ -262,7 +260,7 @@ function AvailabilityTable({ event }: { event: CatalogueEvent }) {
           aria-labelledby="availability-heading"
           className="w-full min-w-[40rem] border-collapse"
         >
-          <thead className="border-b border-slate-300 text-sm text-slate-600">
+          <thead className="border-b border-neutral-300 text-sm text-neutral-600">
             <tr>
               <th scope="col" className={CELL}>
                 Section
@@ -289,7 +287,7 @@ function AvailabilityTable({ event }: { event: CatalogueEvent }) {
           </thead>
           <tbody>
             {event.sections.map((section) => (
-              <tr key={section.id} className="border-b border-slate-200">
+              <tr key={section.id} className="border-b border-neutral-200">
                 <th scope="row" className={`${CELL} font-medium`}>
                   {section.name}
                 </th>
@@ -334,7 +332,7 @@ function BackLink() {
   const { state } = useLocation() as { state: Partial<EventLinkState> | null };
   const listSearch = typeof state?.listSearch === 'string' ? state.listSearch : '';
   return (
-    <Link to={`/events${listSearch.startsWith('?') ? listSearch : ''}`} className={LINK_CLASS}>
+    <Link to={`/events${listSearch.startsWith('?') ? listSearch : ''}`} className={TEXT_LINK_CLASS}>
       ‹ Back to events
     </Link>
   );
@@ -347,11 +345,11 @@ function DetailSkeleton() {
       aria-hidden="true"
       className="mt-4 flex animate-pulse flex-col gap-4 motion-reduce:animate-none"
     >
-      <div className="h-4 w-40 rounded bg-slate-200" />
-      <div className="h-9 w-2/3 rounded bg-slate-200" />
-      <div className="h-5 w-1/3 rounded bg-slate-200" />
-      <div className="mt-6 h-32 w-full rounded bg-slate-200" />
-      <div className="h-48 w-full rounded bg-slate-200" />
+      <div className="h-4 w-40 bg-neutral-200" />
+      <div className="h-9 w-2/3 bg-neutral-200" />
+      <div className="h-5 w-1/3 bg-neutral-200" />
+      <div className="mt-6 h-32 w-full bg-neutral-200" />
+      <div className="h-48 w-full bg-neutral-200" />
     </div>
   );
 }

@@ -53,7 +53,7 @@ export function EditVenuePage() {
 
   if (venue.isPending) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         Loading venue…
       </p>
     );
@@ -184,15 +184,15 @@ function VenueForm({ venue }: { venue?: AdminVenue }) {
 
       <fieldset
         aria-describedby={sectionsError === undefined ? undefined : 'venue-sections-error'}
-        className="flex flex-col gap-4 rounded-lg border border-slate-200 p-4"
+        className="flex flex-col gap-4 border border-neutral-200 p-4"
       >
-        <legend className="px-1 font-semibold text-slate-900">Layout</legend>
+        <legend className="px-1 font-semibold text-neutral-900">Layout</legend>
         {layoutLocked && venue !== undefined ? (
           <>
-            <p className="text-slate-700">
+            <p className="text-neutral-700">
               Tickets have been released for an event here, so the layout can no longer change.
             </p>
-            <ul className="list-disc pl-6 text-slate-700">
+            <ul className="list-disc pl-6 text-neutral-700">
               {venue.sections.map((section) => (
                 <li key={section.id}>
                   {section.name}: {SECTION_TYPE_LABELS[section.type].toLowerCase()},{' '}
@@ -204,7 +204,7 @@ function VenueForm({ venue }: { venue?: AdminVenue }) {
           </>
         ) : (
           <>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-neutral-600">
               Seated sections are a grid of rows (lettered from the front) and seats (numbered from
               1). General admission sections have a capacity. Up to {VENUE_LIMITS.sections} sections
               and {VENUE_LIMITS.totalCapacity.toLocaleString(LOCALE)} people in all.
@@ -213,9 +213,9 @@ function VenueForm({ venue }: { venue?: AdminVenue }) {
             {sections.fields.map((field, index) => (
               <fieldset
                 key={field.id}
-                className="flex flex-col gap-4 rounded-md border border-slate-200 bg-slate-50 p-4"
+                className="flex flex-col gap-4 border border-neutral-200 bg-neutral-50 p-4"
               >
-                <legend className="px-1 font-medium text-slate-900">Section {index + 1}</legend>
+                <legend className="px-1 font-medium text-neutral-900">Section {index + 1}</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     control={control}

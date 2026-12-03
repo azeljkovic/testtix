@@ -47,10 +47,10 @@ export function ReleaseBatchPage() {
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">Release tickets</h1>
       {event.data !== undefined && (
-        <p className="mt-1 text-lg text-slate-700">{event.data.title}</p>
+        <p className="mt-1 text-lg text-neutral-700">{event.data.title}</p>
       )}
       {event.isPending || venue.isPending ? (
-        <p role="status" className="mt-6 text-slate-600">
+        <p role="status" className="mt-6 text-neutral-600">
           Loading…
         </p>
       ) : venue.isError ? (
@@ -61,7 +61,7 @@ export function ReleaseBatchPage() {
           </button>
         </div>
       ) : event.data.status === 'CANCELLED' ? (
-        <p className="mt-6 text-slate-700">A cancelled event can’t get new tickets.</p>
+        <p className="mt-6 text-neutral-700">A cancelled event can’t get new tickets.</p>
       ) : (
         <BatchForm event={event.data} sections={batchSections(venue.data, event.data)} />
       )}
@@ -134,15 +134,15 @@ function BatchForm({ event, sections }: { event: AdminEvent; sections: BatchSect
 
       <fieldset
         aria-describedby={sectionsError === undefined ? undefined : 'batch-sections-error'}
-        className="flex flex-col gap-4 rounded-lg border border-slate-200 p-4"
+        className="flex flex-col gap-4 border border-neutral-200 p-4"
       >
-        <legend className="px-1 font-semibold text-slate-900">Tickets to release</legend>
-        <p className="text-sm text-slate-600">
+        <legend className="px-1 font-semibold text-neutral-900">Tickets to release</legend>
+        <p className="text-sm text-neutral-600">
           Seated sections are released whole: every seat no earlier batch released. General
           admission sections are released by number of places.
         </p>
         {nothingLeft && (
-          <p className="font-medium text-slate-800">
+          <p className="font-medium text-neutral-800">
             Every ticket at {event.venue.name} has been released for this event.
           </p>
         )}
@@ -158,8 +158,8 @@ function BatchForm({ event, sections }: { event: AdminEvent; sections: BatchSect
             />
           ) : section.unreleased === 0 ? (
             <div key={section.id}>
-              <p className="font-medium text-slate-900">{section.name}</p>
-              <p className="text-sm text-slate-600">{unreleasedText(section)}</p>
+              <p className="font-medium text-neutral-900">{section.name}</p>
+              <p className="text-sm text-neutral-600">{unreleasedText(section)}</p>
             </div>
           ) : (
             <TextField

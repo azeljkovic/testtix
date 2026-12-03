@@ -39,8 +39,7 @@ import {
 } from '../seats/selection.js';
 import { SelectionSummary } from '../seats/SelectionSummary.js';
 import { type Admission, queuePath, useAdmission } from '../waiting-room/admission.js';
-
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
+import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /**
  * `/events/:slug/seats`: the event's seat map. Seated sections are seat grids, GA sections quantity
@@ -68,12 +67,12 @@ export function ChooseSeatsPage() {
       <>
         <PageTitle title="Seat map unavailable" />
         <h1 className="text-3xl font-bold tracking-tight">We couldn’t load the seat map</h1>
-        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+        <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
           <p>{errorMessage(error)}</p>
           <button
             type="button"
             onClick={() => void (event.isError ? event.refetch() : seatMap.refetch())}
-            className={LINK_CLASS}
+            className={TEXT_LINK_CLASS}
           >
             Try again
           </button>
@@ -85,7 +84,7 @@ export function ChooseSeatsPage() {
     return (
       <>
         <PageTitle title="Loading seat map" />
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           Loading seat map…
         </p>
       </>
@@ -276,11 +275,11 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
   return (
     <>
       <PageTitle title={`${heading}: ${event.title}`} />
-      <Link to={`/events/${event.slug}`} className={LINK_CLASS}>
+      <Link to={`/events/${event.slug}`} className={TEXT_LINK_CLASS}>
         ‹ Back to the event
       </Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight">{heading}</h1>
-      <p className="mt-2 text-lg text-slate-700">
+      <p className="mt-2 text-lg text-neutral-700">
         {event.title} ·{' '}
         <time dateTime={event.startsAt}>
           {formatEventDateTime(event.startsAt, event.venue.timezone)}
@@ -295,15 +294,12 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
         />
       )}
       {map.availability !== 'ON_SALE' && (
-        <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-950">
+        <p className="mt-4 border border-amber-300 bg-amber-50 p-4 text-amber-950">
           {NOT_ON_SALE_NOTES[map.availability]} The map shows each seat’s current status.
         </p>
       )}
       {expired && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-950"
-        >
+        <div role="alert" className="mt-4 border border-amber-300 bg-amber-50 p-4 text-amber-950">
           <p className="font-semibold">Your hold expired</p>
           <p className="mt-1">
             The tickets were released, and the map now shows what’s available. Choose your tickets
@@ -317,11 +313,11 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
           {hasSeats && (
             <>
               <SeatLegend />
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-neutral-600">
                 Rows are lettered from the stage: row A is at the front. In a seat map, the arrow
                 keys move between seats and Enter or Space chooses one.
               </p>
-              <div className="rounded-md bg-slate-200 py-2 text-center text-sm font-semibold tracking-widest text-slate-700 uppercase">
+              <div className="bg-neutral-200 py-2 text-center text-sm font-semibold tracking-widest text-neutral-700 uppercase">
                 Stage
               </div>
             </>
@@ -389,7 +385,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
                 focusOnMount={sidebarFocus === 'selection'}
               >
                 {onSale && (
-                  <div className="flex flex-col gap-3 border-t border-slate-300 pt-4">
+                  <div className="flex flex-col gap-3 border-t border-neutral-300 pt-4">
                     {holdFailure !== null && (
                       <FormAlert>
                         <p>{holdFailure.message}</p>
@@ -406,7 +402,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
                       </FormAlert>
                     )}
                     {session.data === null ? (
-                      <Link to={authPagePath('/login', location)} className={LINK_CLASS}>
+                      <Link to={authPagePath('/login', location)} className={TEXT_LINK_CLASS}>
                         Log in to hold tickets
                       </Link>
                     ) : (
@@ -417,7 +413,7 @@ function SeatPicker({ event, map, admission }: SeatPickerProps) {
                         onClick={() => {
                           if (!create.isPending) create.mutate(holdRequest(summary));
                         }}
-                        className="rounded-md bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-slate-400 aria-disabled:cursor-wait aria-disabled:opacity-70"
+                        className={buttonClass()}
                       >
                         {create.isPending ? 'Holding…' : holdLabel}
                       </button>
@@ -446,7 +442,7 @@ function AdmissionNote({ expiresAt, onEnd }: { expiresAt: string; onEnd: () => v
   return (
     <section
       aria-labelledby="admission-heading"
-      className="mt-4 flex max-w-2xl flex-col gap-3 rounded-md border border-sky-300 bg-sky-50 p-4 text-sky-950"
+      className="mt-4 flex max-w-2xl flex-col gap-3 border border-sky-300 bg-sky-50 p-4 text-sky-950"
     >
       <h2 id="admission-heading" className="font-semibold">
         It’s your turn
