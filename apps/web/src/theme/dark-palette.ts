@@ -44,6 +44,16 @@ const FIXED: Readonly<Partial<Record<string, string>>> = {
   'stone-100': 'oklch(16% 0 0)',
 };
 
+/**
+ * Light islands: the elements that set `color-scheme: light` (`scheme-light`, with or without a
+ * variant, and the `on-dark` and `inverse` utilities in `index.css`). The colours are declared on
+ * them as well as on `:root`. The production build needs that: Lightning CSS rewrites
+ * `light-dark(a, b)` for older browsers as `var(--lightningcss-light, a) var(--lightningcss-dark, b)`,
+ * with the two switched by each `color-scheme` declaration. A variable resolves where it is
+ * declared, so a colour declared only on `:root` would keep the page's scheme inside an island.
+ */
+const ISLAND_SELECTORS = [':root', '.on-dark', '.inverse', "[class*='scheme-light']"];
+
 interface Oklch {
   l: number;
   c: number;
@@ -92,7 +102,7 @@ export function darkPaletteCss(themeCss: string, hues: readonly string[]): strin
 
   return `${HEADER}
 @layer base {
-  :root {
+  ${ISLAND_SELECTORS.join(',\n  ')} {
 ${declarations.map((line) => `    ${line}`).join('\n')}
   }
 }

@@ -8,7 +8,10 @@
  * The signal yellow (`yellow-300`, `yellow-400`) is the same in both themes.
  */
 @layer base {
-  :root {
+  :root,
+  .on-dark,
+  .inverse,
+  [class*='scheme-light'] {
     --color-white: light-dark(#fff, oklch(20.5% 0 0));
     --color-red-50: light-dark(oklch(97.1% 0.013 17.38), oklch(25.3% 0.092 17.4));
     --color-red-100: light-dark(oklch(93.6% 0.032 17.717), oklch(29.3% 0.118 17.7));
