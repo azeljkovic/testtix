@@ -122,16 +122,20 @@ export function mockCreateOrder(
   return mockAdminRequest('post', '/api/orders', ({ body }) => respond(body as CreateOrderRequest));
 }
 
-/** Answers `GET /api/orders` with `respond(page)` and returns the page of each request. */
-export function mockOrderList(respond: (page: number) => OrderPage | Response): number[] {
-  const pages: number[] = [];
+/** Answers `GET /api/orders` with `respond(page, when)` and records each request's `page` and `when`. */
+export function mockOrderList(
+  respond: (page: number, when: string | null) => OrderPage | Response,
+): { page: number; when: string | null }[] {
+  const requests: { page: number; when: string | null }[] = [];
   server.use(
     http.get('/api/orders', ({ request }) => {
-      const page = Number(new URL(request.url).searchParams.get('page') ?? '1');
-      pages.push(page);
-      const answer = respond(page);
+      const query = new URL(request.url).searchParams;
+      const page = Number(query.get('page') ?? '1');
+      const when = query.get('when');
+      requests.push({ page, when });
+      const answer = respond(page, when);
       return answer instanceof Response ? answer : HttpResponse.json(answer);
     }),
   );
-  return pages;
+  return requests;
 }

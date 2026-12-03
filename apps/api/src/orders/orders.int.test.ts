@@ -354,4 +354,61 @@ describe('GET /orders', () => {
     const empty = OrderPageSchema.parse((await (await customer()).get('/orders')).body);
     expect(empty).toMatchObject({ items: [], total: 0, totalPages: 0 });
   });
+
+  it('lists upcoming orders soonest event first and past ones latest event first', async () => {
+    const client = await customer();
+    const hour = 3_600_000;
+    // Event times relative to now; the order of creation differs from both sorts.
+    const times = {
+      inTenDays: [240, 242],
+      happeningNow: [-1, 1],
+      endedYesterday: [-26, -24],
+      endsNow: [-2, 0],
+      inTwoDays: [48, 50],
+      endedLastWeek: [-170, -168],
+    } as const;
+    const ids = {} as Record<keyof typeof times, string>;
+    for (const [name, [startH, endH]] of Object.entries(times)) {
+      const event = await insertEvent();
+      const hold = await holdTickets(client, event.id, { seats: [event.seat('A1')] });
+      ids[name as keyof typeof times] = parseOrder(await checkout(client, hold.id), 201).id;
+      await prisma.event.update({
+        where: { id: event.id },
+        data: {
+          startsAt: new Date(NOW.getTime() + startH * hour),
+          endsAt: new Date(NOW.getTime() + endH * hour),
+        },
+      });
+      await clock.advanceBy(1000);
+    }
+    await clock.freezeAt(NOW);
+    const list = async (query: string) =>
+      OrderPageSchema.parse((await client.get(`/orders?${query}`)).body);
+
+    const upcoming = await list('when=upcoming');
+    expect(upcoming.total).toBe(3);
+    expect(upcoming.items.map((item) => item.id)).toEqual([
+      ids.happeningNow,
+      ids.inTwoDays,
+      ids.inTenDays,
+    ]);
+    // An event ending at this very moment is past.
+    const past = await list('when=past&pageSize=2');
+    expect(past).toMatchObject({ total: 3, totalPages: 2 });
+    expect(past.items.map((item) => item.id)).toEqual([ids.endsNow, ids.endedYesterday]);
+    expect((await list('when=past&page=2&pageSize=2')).items.map((item) => item.id)).toEqual([
+      ids.endedLastWeek,
+    ]);
+    // Without `when`: every order, newest first.
+    expect((await list('')).total).toBe(6);
+
+    // Upcoming and past follow the server clock.
+    await clock.advanceBy(2 * hour);
+    expect((await list('when=upcoming')).items.map((item) => item.id)).toEqual([
+      ids.inTwoDays,
+      ids.inTenDays,
+    ]);
+
+    expectProblem(await client.get('/orders?when=soon'), 400, PROBLEM_TYPES.VALIDATION_ERROR);
+  });
 });

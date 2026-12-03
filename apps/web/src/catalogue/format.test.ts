@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatEventDateTime,
+  formatEventDay,
+  formatEventTime,
   formatEventTimeRange,
   formatPriceRange,
   formatStartsIn,
@@ -17,6 +19,18 @@ describe('formatEventDateTime', () => {
     expect(formatEventDateTime('2026-12-13T04:30:00.000Z', 'Europe/Berlin')).toMatch(
       /^Sun, Dec 13, 2026, 5:30\sAM GMT\+1$/,
     );
+  });
+});
+
+describe('formatEventTime and formatEventDay', () => {
+  it('split the start into time and day, in the venue’s time zone', () => {
+    expect(formatEventTime('2026-12-13T04:30:00.000Z', 'America/New_York')).toMatch(
+      /^11:30\sPM EST$/,
+    );
+    expect(formatEventDay('2026-12-13T04:30:00.000Z', 'America/New_York')).toBe(
+      'Sat, Dec 12, 2026',
+    );
+    expect(formatEventDay('2026-12-13T04:30:00.000Z', 'Europe/Berlin')).toBe('Sun, Dec 13, 2026');
   });
 });
 

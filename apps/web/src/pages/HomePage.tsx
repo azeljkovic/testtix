@@ -1,13 +1,17 @@
-import type { EventCategory } from '@testtix/shared';
+import { CATALOGUE_SEARCH_MAX_LENGTH, type EventCategory } from '@testtix/shared';
 import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useId } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 import { useSession } from '../auth/session.js';
-import { EventCard } from '../catalogue/EventCard.js';
+import { EventBoard } from '../catalogue/EventBoard.js';
+import { DEFAULT_LIST_PARAMS, toDay, toSearchParams } from '../catalogue/list-params.js';
 import { catalogueQueries } from '../catalogue/queries.js';
 import { PageTitle } from '../layout/PageTitle.js';
-import { buttonClass, CARD_CLASS, EYEBROW_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
+import { Skeleton } from '../ui/Skeleton.js';
+import { buttonClass, EYEBROW_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
+
+const SECTION_HEADING_CLASS = 'text-3xl font-bold tracking-tight';
 
 /** How many on-sale events the home page shows. */
 export const HOME_EVENT_COUNT = 3;
@@ -28,93 +32,110 @@ function Hero() {
   const session = useSession();
 
   return (
-    <section className="relative overflow-hidden border border-neutral-900 bg-white px-6 py-12 sm:px-10 sm:py-16">
-      <div className="grid items-center gap-10 md:grid-cols-[3fr_2fr]">
-        <div>
-          <p className={EYEBROW_CLASS}>Concerts · Talks · Meetups</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-            Tickets for concerts, talks and meetups
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-pretty text-neutral-700">
-            Pick your seats, hold them while you check out, and get your e-tickets by email.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/events" className={buttonClass('primary', 'lg')}>
-              Browse events
+    <section
+      aria-labelledby="hero-heading"
+      className="grid grid-cols-1 border border-neutral-900 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+    >
+      <div className="flex flex-col gap-6 bg-white px-6 py-10 sm:px-10 sm:py-12">
+        <p className={EYEBROW_CLASS}>Concerts · Talks · Meetups</p>
+        <h1
+          id="hero-heading"
+          className="text-4xl leading-none font-bold tracking-tight text-balance sm:text-6xl"
+        >
+          Tickets for concerts, talks and meetups
+        </h1>
+        <p className="max-w-xl text-lg text-pretty text-neutral-700">
+          Pick your seats, hold them while you check out, and get your e-tickets by email.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/events" className={buttonClass('primary', 'lg')}>
+            Browse events <span aria-hidden="true">→</span>
+          </Link>
+          {/* Only once we know nobody is logged in, so the button doesn't flash for members. */}
+          {session.data === null && (
+            <Link to="/register" className={buttonClass('secondary', 'lg')}>
+              Create an account
             </Link>
-            {/* Only once we know nobody is logged in, so the button doesn't flash for members. */}
-            {session.data === null && (
-              <Link to="/register" className={buttonClass('secondary', 'lg')}>
-                Create an account
-              </Link>
-            )}
-          </div>
+          )}
         </div>
-        <TicketIllustration />
+      </div>
+      <div className="flex flex-col justify-between gap-8 border-t border-neutral-900 bg-yellow-400 px-6 py-10 text-neutral-900 sm:px-10 sm:py-12 md:border-t-0 md:border-l">
+        <HeroSearch />
+        <Shortcuts />
       </div>
     </section>
   );
 }
 
-/** Two overlapping tickets. Decorative: the heading says what the page is. */
-function TicketIllustration() {
+const PANEL_LABEL_CLASS = 'font-mono text-sm font-semibold tracking-wide uppercase';
+
+/** Searches the event list: `/events?q=…` (just `/events` for a blank search). */
+function HeroSearch() {
+  const navigate = useNavigate();
+  const inputId = useId();
+
   return (
-    <svg
-      viewBox="0 0 320 240"
-      aria-hidden="true"
-      className="mx-auto hidden w-full max-w-xs md:block"
-      fill="none"
+    <form
+      role="search"
+      aria-label="Events"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = new FormData(event.currentTarget).get('q');
+        const q = typeof value === 'string' ? value.trim() : '';
+        const search = toSearchParams({ ...DEFAULT_LIST_PARAMS, q }).toString();
+        void navigate(search === '' ? '/events' : `/events?${search}`);
+      }}
+      className="flex flex-col gap-2"
     >
-      <g transform="rotate(-8 160 120)">
-        <Ticket className="text-yellow-400" stub="text-yellow-600" />
-      </g>
-      <g transform="translate(14 22) rotate(6 160 120)">
-        <Ticket className="text-neutral-900" stub="text-neutral-500" />
-        <g className="text-white" fill="currentColor">
-          <rect x="62" y="82" width="120" height="12" rx="6" />
-          <rect x="62" y="104" width="84" height="8" rx="4" opacity="0.7" />
-          <rect x="62" y="122" width="100" height="8" rx="4" opacity="0.7" />
-          <rect x="62" y="150" width="48" height="16" rx="8" opacity="0.9" />
-        </g>
-        <g className="text-white" fill="currentColor" opacity="0.85">
-          {[0, 1, 2].map((row) =>
-            [0, 1, 2].map((col) =>
-              (row + col) % 2 === 0 || (row === 1 && col === 1) ? (
-                <rect
-                  key={`${String(row)}-${String(col)}`}
-                  x={226 + col * 12}
-                  y={102 + row * 12}
-                  width="10"
-                  height="10"
-                  rx="2"
-                />
-              ) : null,
-            ),
-          )}
-        </g>
-      </g>
-    </svg>
+      <label htmlFor={inputId} className={PANEL_LABEL_CLASS}>
+        Search events
+      </label>
+      <div className="flex border-2 border-neutral-900 bg-white">
+        <input
+          id={inputId}
+          name="q"
+          type="search"
+          maxLength={CATALOGUE_SEARCH_MAX_LENGTH}
+          placeholder="Title or performer"
+          className="min-w-0 flex-1 bg-white px-4 py-3 font-mono text-neutral-900 placeholder:text-neutral-600"
+        />
+        <button type="submit" className={buttonClass('primary', 'md')}>
+          Search
+        </button>
+      </div>
+    </form>
   );
 }
 
-/** A ticket shape with notches and a perforated stub, filled with `currentColor`. */
-function Ticket({ className, stub }: { className: string; stub: string }) {
+/** Quick ways into the event list: today's events and each category. */
+function Shortcuts() {
+  const today = toDay(new Date());
+  const shortcuts = [
+    { to: `/events?from=${today}&to=${today}`, label: 'Today' },
+    ...CATEGORIES.map(({ category, title }) => ({
+      to: `/events?category=${category}`,
+      label: title,
+    })),
+  ];
+
   return (
-    <>
-      <path
-        className={className}
-        fill="currentColor"
-        d="M48 60h224a12 12 0 0 1 12 12v30a18 18 0 0 0 0 36v30a12 12 0 0 1-12 12H48a12 12 0 0 1-12-12v-30a18 18 0 0 0 0-36V72a12 12 0 0 1 12-12Z"
-      />
-      <path
-        className={stub}
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeDasharray="6 7"
-        strokeLinecap="round"
-        d="M206 72v96"
-      />
-    </>
+    <div className="flex flex-col gap-2">
+      <p id="shortcuts-label" className={PANEL_LABEL_CLASS}>
+        Jump to
+      </p>
+      <ul aria-labelledby="shortcuts-label" className="grid grid-cols-2 gap-2">
+        {shortcuts.map(({ to, label }) => (
+          <li key={label}>
+            <Link
+              to={to}
+              className="flex items-center justify-between border-2 border-neutral-900 px-3 py-2.5 font-mono font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-yellow-400"
+            >
+              {label} <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -132,11 +153,11 @@ function OnSaleNow() {
   return (
     <section aria-labelledby="on-sale-heading" className="mt-16">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="on-sale-heading" className="text-2xl font-bold tracking-tight">
+        <h2 id="on-sale-heading" className={SECTION_HEADING_CLASS}>
           On sale now
         </h2>
-        <Link to="/events?availability=ON_SALE" className={TEXT_LINK_CLASS}>
-          See all events on sale
+        <Link to="/events?availability=ON_SALE" className={`font-mono ${TEXT_LINK_CLASS}`}>
+          See all events on sale <span aria-hidden="true">→</span>
         </Link>
       </div>
       {events.isPending ? (
@@ -144,7 +165,7 @@ function OnSaleNow() {
           <p role="status" className="sr-only">
             Loading events…
           </p>
-          <EventCardsSkeleton />
+          <EventBoardSkeleton />
         </>
       ) : events.isError ? (
         <p className="mt-4 text-neutral-700">
@@ -156,97 +177,78 @@ function OnSaleNow() {
       ) : events.data.items.length === 0 ? (
         <p className="mt-4 text-neutral-700">No events are on sale right now. Check back soon.</p>
       ) : (
-        <ul aria-labelledby="on-sale-heading" className="mt-6 grid gap-4 md:grid-cols-3">
-          {events.data.items.map((event) => (
-            <li key={event.id}>
-              <EventCard event={event} listSearch="" />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4">
+          <EventBoard events={events.data.items} labelledBy="on-sale-heading" />
+        </div>
       )}
     </section>
   );
 }
 
-/** Placeholder cards while the events load. Hidden from screen readers (the status says it). */
-function EventCardsSkeleton() {
+/** Placeholder rows while the events load. Hidden from screen readers (the status says it). */
+function EventBoardSkeleton() {
   return (
-    <ul aria-hidden="true" className="mt-6 grid gap-4 md:grid-cols-3">
+    <ul aria-hidden="true" className="mt-4 border border-neutral-900 bg-white">
       {Array.from({ length: HOME_EVENT_COUNT }, (_, index) => (
         <li
           key={index}
-          className="flex h-56 animate-pulse flex-col gap-3 border border-neutral-200 p-5 motion-reduce:animate-none"
+          className="flex animate-pulse gap-6 border-t border-neutral-900 p-4 first:border-t-0 motion-reduce:animate-none"
         >
-          <div className="h-4 w-1/3 bg-neutral-200" />
-          <div className="h-6 w-3/4 bg-neutral-200" />
-          <div className="h-4 w-1/2 bg-neutral-200" />
-          <div className="h-4 w-2/3 bg-neutral-200" />
-          <div className="mt-auto h-5 w-1/4 bg-neutral-200" />
+          <div className="flex w-28 flex-col gap-2">
+            <Skeleton className="h-6 w-24" />
+            <Skeleton className="h-4 w-20" />
+          </div>
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-1/4" />
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-const CATEGORIES: { category: EventCategory; title: string; text: string; icon: ReactNode }[] = [
+const CATEGORIES: { category: EventCategory; title: string; text: string }[] = [
   {
     category: 'CONCERT',
     title: 'Concerts',
     text: 'Reserved seats or standing room, from club nights to concert halls.',
-    icon: (
-      <>
-        <path d="M9 18V5l12-2v13" />
-        <circle cx="6" cy="18" r="3" />
-        <circle cx="18" cy="16" r="3" />
-      </>
-    ),
   },
   {
     category: 'TALK',
     title: 'Talks',
     text: 'Keynotes, lectures and panels. Choose a seat with a good view of the stage.',
-    icon: (
-      <>
-        <rect x="9" y="2" width="6" height="12" rx="3" />
-        <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
-      </>
-    ),
   },
   {
     category: 'MEETUP',
     title: 'Meetups',
     text: 'Small, friendly get-togethers. Most are general admission, so just turn up.',
-    icon: (
-      <>
-        <circle cx="9" cy="7" r="4" />
-        <path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9" />
-      </>
-    ),
   },
 ];
 
 function Categories() {
   return (
     <section aria-labelledby="categories-heading" className="mt-16">
-      <h2 id="categories-heading" className="text-2xl font-bold tracking-tight">
+      <h2 id="categories-heading" className={SECTION_HEADING_CLASS}>
         Browse by category
       </h2>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
-        {CATEGORIES.map(({ category, title, text, icon }) => (
+      <ul className="mt-4 grid border-t border-l border-neutral-900 sm:grid-cols-3">
+        {CATEGORIES.map(({ category, title, text }, index) => (
           <li
             key={category}
-            className={`relative flex h-full flex-col gap-3 p-5 hover:bg-yellow-50 ${CARD_CLASS}`}
+            className="relative flex flex-col gap-3 border-r border-b border-neutral-900 bg-white p-6 hover:bg-yellow-100"
           >
-            <span className="flex size-11 items-center justify-center bg-yellow-400 text-neutral-900">
-              <Icon>{icon}</Icon>
+            <span aria-hidden="true" className="font-mono text-sm font-semibold text-neutral-600">
+              {String(index + 1).padStart(2, '0')}
             </span>
-            <h3 className="text-lg font-semibold text-neutral-900">
+            <h3 className="text-2xl font-bold text-neutral-900">
               <Link
                 to={`/events?category=${category}`}
                 // The link's ::after covers the card, so a click anywhere opens the list.
                 className="after:absolute after:inset-0 after:content-['']"
               >
-                {title}
+                {title} <span aria-hidden="true">→</span>
               </Link>
             </h3>
             <p className="text-neutral-700">{text}</p>
@@ -264,7 +266,7 @@ const STEPS = [
   },
   {
     title: 'Hold them while you pay',
-    text: 'Your tickets are held for you while you check out. A countdown shows the time left.',
+    text: 'Your tickets are held for you while you check out. A countdown shows the time left, on every page.',
   },
   {
     title: 'Get your e-tickets',
@@ -276,42 +278,28 @@ function HowItWorks() {
   return (
     <section
       aria-labelledby="how-it-works-heading"
-      className="mt-16 bg-neutral-50 px-6 py-10 sm:px-10"
+      className="on-dark mt-16 border border-neutral-900 bg-neutral-900 text-white"
     >
-      <h2 id="how-it-works-heading" className="text-2xl font-bold tracking-tight">
+      <h2
+        id="how-it-works-heading"
+        className="border-b border-neutral-700 px-6 py-5 text-2xl font-bold tracking-tight sm:px-8 sm:text-3xl"
+      >
         How it works
       </h2>
-      <ol className="mt-6 grid gap-8 sm:grid-cols-3">
+      <ol className="grid sm:grid-cols-3">
         {STEPS.map(({ title, text }, index) => (
-          <li key={title} className="flex flex-col gap-2">
-            <span
-              aria-hidden="true"
-              className="flex size-9 items-center justify-center bg-neutral-900 font-mono font-semibold text-yellow-400"
-            >
-              {index + 1}
+          <li
+            key={title}
+            className="flex flex-col gap-2 border-neutral-700 p-6 not-last:max-sm:border-b sm:p-8 sm:not-last:border-r"
+          >
+            <span aria-hidden="true" className="font-mono text-sm font-semibold text-yellow-400">
+              STEP {index + 1}/{STEPS.length}
             </span>
-            <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
-            <p className="text-neutral-700">{text}</p>
+            <h3 className="text-xl font-semibold">{title}</h3>
+            <p className="text-neutral-300">{text}</p>
           </li>
         ))}
       </ol>
     </section>
-  );
-}
-
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
   );
 }

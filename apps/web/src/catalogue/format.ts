@@ -57,6 +57,27 @@ export function formatEventDateTime(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat(LOCALE, { ...DATE_TIME_OPTIONS, timeZone }).format(new Date(iso));
 }
 
+/** An event's start time in the venue's time zone, e.g. "8:00 PM EST". */
+export function formatEventTime(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone,
+  }).format(new Date(iso));
+}
+
+/** An event's day in the venue's time zone, e.g. "Sat, Dec 5, 2026". */
+export function formatEventDay(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(iso));
+}
+
 /** An event's start and end in the venue's time zone, e.g. "Sat, Dec 5, 2026, 8:00 – 11:00 PM EST". */
 export function formatEventTimeRange(startIso: string, endIso: string, timeZone: string): string {
   return new Intl.DateTimeFormat(LOCALE, { ...DATE_TIME_OPTIONS, timeZone }).formatRange(
