@@ -2,6 +2,7 @@ import {
   CreateEventRequestSchema,
   EventCategorySchema,
   EventStatusSchema,
+  EventTimeframeSchema,
   PageQuerySchema,
   pageSchema,
   ReleaseBatchRequestSchema,
@@ -98,6 +99,9 @@ export const AdminEventPageSchema = pageSchema(AdminEventSummarySchema).meta({
 export const AdminEventListQuerySchema = PageQuerySchema.extend({
   status: EventStatusSchema.optional().describe('Only events with this status'),
   venueId: id.optional().describe('Only events at this venue'),
+  when: EventTimeframeSchema.optional().describe(
+    'Only events that haven’t ended yet (`upcoming`, soonest first) or have ended (`past`, latest first), at the server clock. Without it: every event, by start time.',
+  ),
 });
 
 export const EventIdParamSchema = z.object({ eventId: id });

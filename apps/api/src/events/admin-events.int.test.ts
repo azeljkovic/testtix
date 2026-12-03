@@ -664,4 +664,81 @@ describe('GET /admin/events', () => {
     expect(bad.status).toBe(400);
     expect(problem(bad).errors[0]?.path).toBe('status');
   });
+
+  it('lists upcoming events soonest first and past ones latest first', async () => {
+    const own = AdminVenueSchema.parse(
+      (
+        await admin.post('/admin/venues', {
+          name: 'Timeframe Hall',
+          address: '4 Test Street',
+          city: 'Port Ellis',
+          timezone: 'America/New_York',
+          sections: [{ type: 'GA', name: 'Floor', capacity: 5 }],
+        })
+      ).body,
+    );
+    const hour = 3_600_000;
+    // Start and end in hours from now; created in neither sort's order.
+    const times = {
+      inTenDays: [240, 242],
+      happeningNow: [-1, 1],
+      endedYesterday: [-26, -24],
+      endsNow: [-2, 0],
+      inTwoDays: [48, 50],
+      endedLastWeek: [-170, -168],
+    } as const;
+    const ids = {} as Record<keyof typeof times, string>;
+    for (const [name, [startH, endH]] of Object.entries(times)) {
+      const event = await createEvent({ title: name, venueId: own.id });
+      // Past times can't be set through the API.
+      await prisma.event.update({
+        where: { id: event.id },
+        data: { startsAt: new Date(at(startH * hour)), endsAt: new Date(at(endH * hour)) },
+      });
+      ids[name as keyof typeof times] = event.id;
+    }
+    await prisma.event.update({ where: { id: ids.inTwoDays }, data: { status: 'PUBLISHED' } });
+    const list = async (query: string) =>
+      AdminEventPageSchema.parse(
+        (await admin.get(`/admin/events?venueId=${own.id}&${query}`)).body,
+      );
+
+    const upcoming = await list('when=upcoming');
+    expect(upcoming.total).toBe(3);
+    expect(upcoming.items.map((e) => e.id)).toEqual([
+      ids.happeningNow,
+      ids.inTwoDays,
+      ids.inTenDays,
+    ]);
+    // An event ending at this very moment is past.
+    const past = await list('when=past&pageSize=2');
+    expect(past).toMatchObject({ total: 3, totalPages: 2 });
+    expect(past.items.map((e) => e.id)).toEqual([ids.endsNow, ids.endedYesterday]);
+    expect((await list('when=past&page=2&pageSize=2')).items.map((e) => e.id)).toEqual([
+      ids.endedLastWeek,
+    ]);
+    // Combined with the other filters.
+    expect((await list('when=upcoming&status=PUBLISHED')).items.map((e) => e.id)).toEqual([
+      ids.inTwoDays,
+    ]);
+    // Without `when`: every event, by start time.
+    expect((await list('')).items.map((e) => e.id)).toEqual([
+      ids.endedLastWeek,
+      ids.endedYesterday,
+      ids.endsNow,
+      ids.happeningNow,
+      ids.inTwoDays,
+      ids.inTenDays,
+    ]);
+    // The server clock decides: a day later, the event in two days is the soonest.
+    await setClock({ advanceBy: DAY });
+    expect((await list('when=upcoming')).items.map((e) => e.id)).toEqual([
+      ids.inTwoDays,
+      ids.inTenDays,
+    ]);
+
+    const bad = await admin.get('/admin/events?when=soon');
+    expect(bad.status).toBe(400);
+    expect(problem(bad).errors[0]?.path).toBe('when');
+  });
 });

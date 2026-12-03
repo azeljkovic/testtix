@@ -28,7 +28,7 @@ How to test TestTix from the outside: what the API promises, and the hooks it gi
 | `/account`              | logged in | Name, email, verification status and account type; unverified users get "Send a new verification email"                                                                                    |
 | `/orders`               | logged in | [Your orders](#your-orders) for upcoming events (`?when=past`: past events)                                                                                                                |
 | `/orders/<order id>`    | logged in | [One order](#order-page): its status, and its tickets once confirmed                                                                                                                       |
-| `/admin`                | admins    | The [admin area](#admin-pages); redirects to `/admin/events`                                                                                                                               |
+| `/admin`                | admins    | The [admin area](#admin-pages): the overview of upcoming events and their tickets                                                                                                          |
 
 - **Header.** Visitors see "Log in" and "Register" links, which return to the current page. A logged-in user gets "My tickets" in the main navigation and a menu button named `<name>, account menu` with "Account", "Your orders", "Admin" (admins only) and "Log out". Logging out goes to the home page.
 - **Guards.** A visitor opening `/account`, a waiting room, checkout or order page, or any `/admin/…` page is sent to `/login?redirectTo=<path>`. A customer opening an admin page stays on the URL and sees "Access denied". `redirectTo` must be a path on the same site; anything else (`https://…`, `//host`) is ignored and the login goes to `/`.
@@ -143,6 +143,7 @@ Admins only (log in as `admin@testtix.test`, see [Seeded accounts](#seeded-accou
 
 | Path                                      | What it shows                                                                                 |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `/admin`                                  | "Overview": upcoming published events with their available / held / sold tickets              |
 | `/admin/events`                           | Every event (drafts and cancelled ones too) by start time, with a "Status" filter and pages   |
 | `/admin/events/new`                       | The event form. Creates a draft and opens its page                                            |
 | `/admin/events/<id>`                      | Details, status actions and the "Ticket batches" table with available / held / sold per batch |
@@ -151,7 +152,8 @@ Admins only (log in as `admin@testtix.test`, see [Seeded accounts](#seeded-accou
 | `/admin/venues`                           | Venues by name, with their sections, capacity and whether the layout is locked                |
 | `/admin/venues/new`, `/admin/venues/<id>` | The venue form with its layout editor; the edit page also has "Delete venue"                  |
 
-- **Navigation.** A `navigation` named "Admin" links "Events" and "Venues". The status filter (`/admin/events?status=DRAFT`) and the page (`&page=2`) live in the URL.
+- **Navigation.** A `navigation` named "Admin" links "Overview" (`/admin`, current there only), "Events" and "Venues". The status filter (`/admin/events?status=DRAFT`) and the page (`&page=2`) live in the URL.
+- **Overview** (`/admin`, heading "Overview", title `Admin: overview · TestTix`). A "New event" link, then "Upcoming events": every published event that hasn't ended at the [server clock](#the-server-clock), soonest first (`GET /admin/events?status=PUBLISHED&when=upcoming`), as a table (caption "Upcoming published events, soonest first"), 20 a page with `?page=N` in the URL. Columns: "Starts" (time and day in the venue's time zone, and how soon it starts, like the [event page](#event-pages)'s "Starts in …"), "Event" (the row header: the title, linking to `/admin/events/<id>`, the performer, venue and city), "Tickets", "Available", "Held" and "Sold" (the [ticket counts](#admin-api) of every batch, scheduled ones included; "Sold" adds the whole percent sold, rounded down, unless the event has no tickets). The counts are fetched again every 15 seconds while the page is open; a failed refresh keeps the last ones on screen with an alert and "Try again". Without events it says "No published events are coming up." Drafts and cancelled events are on `/admin/events` ("all events" link).
 - **Times are in the venue's time zone.** The event form's "Starts", "Ends" and "Sales open" and the batch form's "On sale from" are native `datetime-local` inputs (`fill('2027-01-09T20:00')`), read as wall-clock time at the venue, which the form names ("Times are in the venue’s time zone, America/New_York."). So 8 PM at a New York venue in January is sent as `01:00Z` the next day. Without a venue, a filled time asks to "Choose a venue first". A time the clocks skip (2:30 AM on the day daylight saving starts) is refused; one that happens twice (when the clocks go back) is the first of the two.
 - **Validation** works as on the account pages: the shared request schemas check the form before anything is sent, with the API's messages ("Enter the title", "Choose a venue", "End time must be after the start time"). Rules between fields (the schedule, a venue's total capacity) are checked once every field is valid on its own. Rules only the server knows (the start must be in the future of the [server clock](#the-server-clock), a taken slug, a locked layout) come back from the API and are shown on the field or above the form.
 - **Number fields are text** (`inputMode` numeric or decimal), so anything can be typed: "1.5", "ten" or "1e3" in "Rows" is "Rows must be a whole number". Prices are in dollars: "25", "25.5", "$1,250.00" and "0" (free) are accepted; more than two decimals or a negative price is "Enter the price in dollars, e.g. 25 or 25.50", and more than $10,000.00 is refused.
@@ -804,22 +806,24 @@ The answer has `Content-Disposition: attachment; filename="testtix-ticket-<ticke
 
 Admins manage venues, events and ticket batches under `/admin/*`. This is also the **API-based data setup** path: a test creates exactly the venue, event and inventory it needs, with its own IDs, instead of sharing the [seed data](#seed-data). Every route needs a session with the `ADMIN` role (anonymous → 401, customer → 403) and, on writes, the [CSRF header](#csrf-tokens). The quickest admin session is [`POST /__test/sessions`](#logging-in-through-the-test-api) with `{"role":"ADMIN"}`; outside test mode, log in as an admin.
 
-| Endpoint                                 | What it does                                                                             |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `GET /admin/venues`                      | Venues by name, then ID, [paginated](#pagination)                                        |
-| `POST /admin/venues`                     | 201. Creates a venue and generates its layout                                            |
-| `GET /admin/venues/{venueId}`            | The venue with every seat                                                                |
-| `PATCH /admin/venues/{venueId}`          | Changes the fields sent; `sections` replaces the layout                                  |
-| `DELETE /admin/venues/{venueId}`         | 204. Only while no event uses it (409 `venue-in-use`)                                    |
-| `GET /admin/events`                      | Events of every status (drafts too) by start time, then ID. Filters: `status`, `venueId` |
-| `POST /admin/events`                     | 201. Creates a `DRAFT` event                                                             |
-| `GET /admin/events/{eventId}`            | The event with its batches and ticket counts                                             |
-| `PATCH /admin/events/{eventId}`          | Changes the fields sent                                                                  |
-| `DELETE /admin/events/{eventId}`         | 204. Drafts only, without sales or orders                                                |
-| `POST /admin/events/{eventId}/publish`   | `DRAFT` → `PUBLISHED`                                                                    |
-| `POST /admin/events/{eventId}/unpublish` | `PUBLISHED` → `DRAFT`                                                                    |
-| `POST /admin/events/{eventId}/cancel`    | `DRAFT` or `PUBLISHED` → `CANCELLED`                                                     |
-| `POST /admin/events/{eventId}/batches`   | 201. Releases a ticket batch                                                             |
+| Endpoint                                 | What it does                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET /admin/venues`                      | Venues by name, then ID, [paginated](#pagination)                                                |
+| `POST /admin/venues`                     | 201. Creates a venue and generates its layout                                                    |
+| `GET /admin/venues/{venueId}`            | The venue with every seat                                                                        |
+| `PATCH /admin/venues/{venueId}`          | Changes the fields sent; `sections` replaces the layout                                          |
+| `DELETE /admin/venues/{venueId}`         | 204. Only while no event uses it (409 `venue-in-use`)                                            |
+| `GET /admin/events`                      | Events of every status (drafts too) by start time, then ID. Filters: `status`, `venueId`, `when` |
+| `POST /admin/events`                     | 201. Creates a `DRAFT` event                                                                     |
+| `GET /admin/events/{eventId}`            | The event with its batches and ticket counts                                                     |
+| `PATCH /admin/events/{eventId}`          | Changes the fields sent                                                                          |
+| `DELETE /admin/events/{eventId}`         | 204. Drafts only, without sales or orders                                                        |
+| `POST /admin/events/{eventId}/publish`   | `DRAFT` → `PUBLISHED`                                                                            |
+| `POST /admin/events/{eventId}/unpublish` | `PUBLISHED` → `DRAFT`                                                                            |
+| `POST /admin/events/{eventId}/cancel`    | `DRAFT` or `PUBLISHED` → `CANCELLED`                                                             |
+| `POST /admin/events/{eventId}/batches`   | 201. Releases a ticket batch                                                                     |
+
+`GET /admin/events?when=upcoming` keeps only events that haven't ended (`endsAt` after the [server clock](#the-server-clock); an event happening now counts), soonest first; `?when=past` those that have, latest first (ties by ID, in the same direction). It combines with `status` and `venueId`; any other `when` is a 400 `validation-error`. Without it the list has every event, by start time.
 
 IDs in paths are UUIDs: a malformed one is a 400 `validation-error`, an unknown one a 404. Unknown body fields are a 400 too.
 

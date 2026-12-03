@@ -1,10 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 
 import { AdminLayout } from '../admin/AdminLayout.js';
 
 import { RequireAuth } from '../auth/RequireAuth.js';
 import { RootLayout } from '../layout/RootLayout.js';
 import { AccountPage } from '../pages/AccountPage.js';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage.js';
 import { AdminEventPage } from '../pages/admin/AdminEventPage.js';
 import { AdminEventsPage } from '../pages/admin/AdminEventsPage.js';
 import { AdminVenuesPage } from '../pages/admin/AdminVenuesPage.js';
@@ -63,7 +64,7 @@ export const routes: RouteObject[] = [
                 path: 'admin',
                 element: <AdminLayout />,
                 children: [
-                  { index: true, element: <Navigate to="/admin/events" replace /> },
+                  { index: true, element: <AdminDashboardPage /> },
                   { path: 'events', element: <AdminEventsPage /> },
                   { path: 'events/new', element: <NewEventPage /> },
                   { path: 'events/:eventId', element: <AdminEventPage /> },

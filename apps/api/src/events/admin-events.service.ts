@@ -4,6 +4,7 @@ import {
   ADMISSION_TOKEN_TTL_SEC,
   type CreateEventRequest,
   EVENT_SCHEDULE_MESSAGES,
+  type EventTimeframe,
   eventScheduleIssues,
   HOLD_DURATION_SEC,
   MAX_TICKETS_PER_ORDER,
@@ -33,6 +34,12 @@ const NO_VENUE: ProblemFieldError = {
   message: 'No venue with this ID',
 };
 
+/** How `GET /admin/events` sorts: by start time, `id` breaking ties; past events latest first. */
+const LIST_ORDER = {
+  upcoming: [{ startsAt: 'asc' }, { id: 'asc' }],
+  past: [{ startsAt: 'desc' }, { id: 'desc' }],
+} as const satisfies Record<EventTimeframe, Prisma.EventOrderByWithRelationInput[]>;
+
 /**
  * Admin CRUD and lifecycle of events: `DRAFT` ⇄ `PUBLISHED` → `CANCELLED` (and `DRAFT` →
  * `CANCELLED`). Every change locks the event row first, so concurrent changes (and batch
@@ -45,15 +52,23 @@ export class AdminEventsService {
     private readonly clock: ClockService,
   ) {}
 
-  /** Events of every status, by start time (then ID). */
+  /**
+   * Events of every status, by start time (then ID); with `when`, only those that haven't ended at
+   * the server clock (`upcoming`) or have (`past`, latest first).
+   */
   async list(query: AdminEventListQuery): Promise<Page<AdminEventSummary>> {
     const now = await this.clock.now();
-    const where: Prisma.EventWhereInput = { status: query.status, venueId: query.venueId };
+    const where: Prisma.EventWhereInput = {
+      status: query.status,
+      venueId: query.venueId,
+      ...(query.when === 'upcoming' && { endsAt: { gt: now } }),
+      ...(query.when === 'past' && { endsAt: { lte: now } }),
+    };
     const [events, total] = await this.prisma.$transaction([
       this.prisma.event.findMany({
         where,
         include: SUMMARY_INCLUDE,
-        orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+        orderBy: [...LIST_ORDER[query.when ?? 'upcoming']],
         ...pageWindow(query),
       }),
       this.prisma.event.count({ where }),

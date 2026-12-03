@@ -23,6 +23,20 @@ export const EventStatusSchema = z.enum(EVENT_STATUSES).meta({ id: 'EventStatus'
 
 export type EventStatus = z.infer<typeof EventStatusSchema>;
 
+/**
+ * Which events `GET /admin/events?when=…` lists, by the event's end at the server clock (U7):
+ *
+ * - `upcoming`: the event hasn't ended yet (one that is happening now counts). Soonest first.
+ * - `past`: the event has ended. Most recent first.
+ *
+ * Without `when` the list has every event, by start time. The same split as `ORDER_TIMEFRAMES`.
+ */
+export const EVENT_TIMEFRAMES = ['upcoming', 'past'] as const;
+
+export const EventTimeframeSchema = z.enum(EVENT_TIMEFRAMES).meta({ id: 'EventTimeframe' });
+
+export type EventTimeframe = z.infer<typeof EventTimeframeSchema>;
+
 export const EVENT_TITLE_MAX_LENGTH = 200;
 export const EVENT_PERFORMER_MAX_LENGTH = 200;
 export const EVENT_DESCRIPTION_MAX_LENGTH = 5000;

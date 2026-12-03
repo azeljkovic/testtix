@@ -1215,6 +1215,15 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
               "type": "string"
             }
+          },
+          {
+            "name": "when",
+            "required": false,
+            "in": "query",
+            "description": "Only events that haven’t ended yet (`upcoming`, soonest first) or have ended (`past`, latest first), at the server clock. Without it: every event, by start time.",
+            "schema": {
+              "$ref": "#/components/schemas/EventTimeframe"
+            }
           }
         ],
         "responses": {
@@ -7928,6 +7937,13 @@
           "DRAFT",
           "PUBLISHED",
           "CANCELLED"
+        ]
+      },
+      "EventTimeframe": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "past"
         ]
       },
       "EventSeating": {

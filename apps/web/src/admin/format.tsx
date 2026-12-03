@@ -28,6 +28,11 @@ export function sectionSummary(sections: readonly { type: SectionType }[]): stri
     .join(', ');
 }
 
+/** Whole percent sold, rounded down so 100% means sold out; `null` without tickets. */
+export function soldPercent({ sold, total }: { sold: number; total: number }): number | null {
+  return total === 0 ? null : Math.floor((sold / total) * 100);
+}
+
 export const LINK_CLASS = TEXT_LINK_CLASS;
 
 export const BUTTON_CLASS = buttonClass('secondary', 'sm');
