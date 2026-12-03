@@ -131,7 +131,7 @@ function OverviewTable({ events }: { events: AdminEventSummary[] }) {
     <div className="relative overflow-x-auto border border-neutral-900 bg-white">
       <table className="w-full min-w-[44rem] border-collapse">
         <caption className="sr-only">Upcoming published events, soonest first</caption>
-        <thead className="bg-neutral-900 font-mono text-xs tracking-wider text-white uppercase">
+        <thead className="on-dark font-mono text-xs tracking-wider uppercase">
           <tr>
             <th scope="col" className={HEAD_CELL}>
               Starts
@@ -184,7 +184,7 @@ function OverviewRow({ event }: { event: AdminEventSummary }) {
         </time>
         <span
           className={`mt-1.5 inline-block px-1.5 py-0.5 text-xs font-semibold uppercase ${
-            soon ? 'bg-yellow-400 text-neutral-900' : 'bg-neutral-200 text-neutral-800'
+            soon ? 'bg-yellow-400 text-neutral-900 scheme-light' : 'bg-neutral-200 text-neutral-800'
           }`}
         >
           {formatStartsIn({ ...event, timeZone }, now)}
@@ -202,7 +202,11 @@ function OverviewRow({ event }: { event: AdminEventSummary }) {
       <td className={NUMBER_CELL}>{count(tickets.total)}</td>
       <td className={NUMBER_CELL}>{count(tickets.available)}</td>
       <td className={NUMBER_CELL}>
-        <span className={tickets.held > 0 ? 'bg-yellow-400 px-1.5 text-neutral-900' : undefined}>
+        <span
+          className={
+            tickets.held > 0 ? 'bg-yellow-400 px-1.5 text-neutral-900 scheme-light' : undefined
+          }
+        >
           {count(tickets.held)}
         </span>
       </td>

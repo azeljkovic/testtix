@@ -32,7 +32,7 @@ export function pageItems(page: number, totalPages: number): (number | typeof GA
 
 const ITEM_CLASS = 'inline-flex min-w-10 justify-center border px-3 py-2 font-mono font-medium';
 const LINK_CLASS = `${ITEM_CLASS} border-neutral-900 bg-white text-neutral-900 hover:bg-yellow-100`;
-const CURRENT_CLASS = `${ITEM_CLASS} border-neutral-900 bg-neutral-900 text-yellow-400`;
+const CURRENT_CLASS = `${ITEM_CLASS} inverse`;
 const DISABLED_CLASS = `${ITEM_CLASS} border-neutral-200 text-neutral-500`;
 
 /** Previous / next and numbered page links. Every page is a real URL. */

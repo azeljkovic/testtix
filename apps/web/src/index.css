@@ -4,8 +4,10 @@
 
 /*
  * Dark theme: the palette colours adapt (theme/dark-palette.css), so write light-mode classes.
- * `dark:` is for the rare exception and follows the same choice as the palette: `data-theme` on
- * <html> (src/theme/theme.ts), else the device setting.
+ * An element that looks the same in both themes (a yellow badge) is a light island: `scheme-light`
+ * makes every palette colour on and in it resolve to its light value. `dark:` is for the rare
+ * exception and follows the same choice as the palette: `data-theme` on <html>
+ * (src/theme/theme.ts), else the device setting.
  */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
@@ -59,6 +61,39 @@
   .on-dark :focus-visible,
   .on-dark [data-focus-visible] {
     @apply outline-yellow-400;
+  }
+}
+
+/*
+ * A dark bar (the header, table heads, "How it works"): black with white text in both themes. It's
+ * a light island, so the palette classes inside it keep their light values; in the dark theme only
+ * the bar itself goes from neutral-900 to black, to stand out from the dark page.
+ */
+@utility on-dark {
+  color-scheme: light;
+  background-color: var(--color-neutral-900);
+  color: var(--color-white);
+
+  @variant dark {
+    background-color: var(--color-black);
+  }
+}
+
+/*
+ * The inverted fill of the primary button, the current page and the selected seat: black with
+ * yellow text, and yellow with black text in the dark theme (a light island there, so classes on it
+ * keep their light values).
+ */
+@utility inverse {
+  border-color: var(--color-neutral-900);
+  background-color: var(--color-neutral-900);
+  color: var(--color-yellow-400);
+
+  @variant dark {
+    color-scheme: light;
+    border-color: var(--color-yellow-400);
+    background-color: var(--color-yellow-400);
+    color: var(--color-neutral-900);
   }
 }
 

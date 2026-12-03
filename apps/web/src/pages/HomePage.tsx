@@ -59,7 +59,7 @@ function Hero() {
           )}
         </div>
       </div>
-      <div className="flex flex-col justify-between gap-8 border-t border-neutral-900 bg-yellow-400 px-6 py-10 text-neutral-900 sm:px-10 sm:py-12 md:border-t-0 md:border-l">
+      <div className="flex flex-col justify-between gap-8 border-t border-neutral-900 bg-yellow-400 px-6 py-10 text-neutral-900 scheme-light sm:px-10 sm:py-12 md:border-t-0 md:border-l">
         <HeroSearch />
         <Shortcuts />
       </div>
@@ -278,7 +278,7 @@ function HowItWorks() {
   return (
     <section
       aria-labelledby="how-it-works-heading"
-      className="on-dark mt-16 border border-neutral-900 bg-neutral-900 text-white"
+      className="on-dark mt-16 border border-neutral-900"
     >
       <h2
         id="how-it-works-heading"

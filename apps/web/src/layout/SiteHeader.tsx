@@ -18,7 +18,7 @@ export function SiteHeader() {
   const navItems = NAV_ITEMS.filter((item) => loggedIn || !item.loggedInOnly);
 
   return (
-    <header className="on-dark bg-neutral-900 text-white">
+    <header className="on-dark">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-4 sm:gap-6">
         <Link
           to="/"
