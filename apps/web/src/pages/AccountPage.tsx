@@ -17,12 +17,12 @@ export function AccountPage() {
       {!user.emailVerified && (
         <section
           aria-labelledby="verify-email-heading"
-          className="mt-6 rounded-md border border-amber-300 bg-amber-50 p-4"
+          className="mt-6 border border-amber-300 bg-amber-50 p-4"
         >
           <h2 id="verify-email-heading" className="text-lg font-semibold">
             Verify your email address
           </h2>
-          <p className="mt-1 mb-4 text-slate-700">
+          <p className="mt-1 mb-4 text-neutral-700">
             We sent a verification link to {user.email}. You need to verify your address before you
             can check out.
           </p>
@@ -30,13 +30,13 @@ export function AccountPage() {
         </section>
       )}
       <dl className="mt-8 grid max-w-md grid-cols-[auto_1fr] gap-x-6 gap-y-3">
-        <dt className="font-medium text-slate-600">Name</dt>
+        <dt className="font-medium text-neutral-600">Name</dt>
         <dd>{user.name}</dd>
-        <dt className="font-medium text-slate-600">Email</dt>
+        <dt className="font-medium text-neutral-600">Email</dt>
         <dd>{user.email}</dd>
-        <dt className="font-medium text-slate-600">Email status</dt>
+        <dt className="font-medium text-neutral-600">Email status</dt>
         <dd>{user.emailVerified ? 'Verified' : 'Not verified'}</dd>
-        <dt className="font-medium text-slate-600">Account type</dt>
+        <dt className="font-medium text-neutral-600">Account type</dt>
         <dd>{ROLE_LABELS[user.role]}</dd>
       </dl>
     </>

@@ -43,7 +43,7 @@ export function AdminEventPage() {
 
   if (event.isPending) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         Loading event…
       </p>
     );
@@ -94,7 +94,7 @@ function EventDetails({ event }: { event: AdminEvent }) {
         <h1 className="text-3xl font-bold tracking-tight">{event.title}</h1>
         <StatusBadge status={event.status} />
       </div>
-      <p className="mt-1 text-lg text-slate-700">{event.performer}</p>
+      <p className="mt-1 text-lg text-neutral-700">{event.performer}</p>
 
       <section aria-labelledby="actions-heading" className="mt-6">
         <h2 id="actions-heading" className="sr-only">
@@ -103,7 +103,7 @@ function EventDetails({ event }: { event: AdminEvent }) {
         {/* Announced when it appears: the result of the last action. */}
         <div aria-live="polite" className="empty:hidden mb-4">
           {done !== undefined && (
-            <p className="rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-900">
+            <p className="border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-900">
               {done}
             </p>
           )}
@@ -183,7 +183,7 @@ function EventDetails({ event }: { event: AdminEvent }) {
           )}
         </div>
         {event.status === 'DRAFT' && event.batches.length === 0 && (
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-sm text-neutral-600">
             Release a batch of tickets before publishing.
           </p>
         )}
@@ -220,7 +220,7 @@ function EventDetails({ event }: { event: AdminEvent }) {
           </Detail>
           <Detail term="Tickets">{countsText(event.tickets)}</Detail>
         </dl>
-        <p className="mt-6 max-w-3xl whitespace-pre-line text-slate-700">{event.description}</p>
+        <p className="mt-6 max-w-3xl whitespace-pre-line text-neutral-700">{event.description}</p>
       </section>
 
       <BatchTable event={event} />
@@ -256,8 +256,8 @@ function ActionButton({
 function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
     <>
-      <dt className="font-medium text-slate-600">{term}</dt>
-      <dd className="text-slate-900">{children}</dd>
+      <dt className="font-medium text-neutral-600">{term}</dt>
+      <dd className="text-neutral-900">{children}</dd>
     </>
   );
 }
@@ -287,11 +287,11 @@ function BatchTable({ event }: { event: AdminEvent }) {
         Ticket batches
       </h2>
       {event.batches.length === 0 ? (
-        <p className="mt-3 text-slate-700">No tickets released yet.</p>
+        <p className="mt-3 text-neutral-700">No tickets released yet.</p>
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table aria-labelledby="batches-heading" className="w-full min-w-[48rem] border-collapse">
-            <thead className="border-b border-slate-300 text-sm text-slate-600">
+            <thead className="border-b border-neutral-300 text-sm text-neutral-600">
               <tr>
                 <th scope="col" className={TABLE_CELL}>
                   Batch
@@ -321,7 +321,7 @@ function BatchTable({ event }: { event: AdminEvent }) {
             </thead>
             <tbody>
               {event.batches.map((batch) => (
-                <tr key={batch.id} className="border-b border-slate-200">
+                <tr key={batch.id} className="border-b border-neutral-200">
                   <th scope="row" className={`${TABLE_CELL} font-medium`}>
                     {batch.name}
                   </th>
@@ -329,7 +329,7 @@ function BatchTable({ event }: { event: AdminEvent }) {
                   <td className={TABLE_CELL}>
                     {formatEventDateTime(batch.releasesAt, timeZone)}
                     {!batch.released && (
-                      <span className="block text-sm text-slate-600">Scheduled</span>
+                      <span className="block text-sm text-neutral-600">Scheduled</span>
                     )}
                   </td>
                   <td className={TABLE_CELL}>

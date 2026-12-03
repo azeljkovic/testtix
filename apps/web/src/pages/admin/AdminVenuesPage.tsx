@@ -36,7 +36,7 @@ export function AdminVenuesPage() {
       </div>
       <div className="mt-8">
         {venues.isPending ? (
-          <p role="status" className="text-slate-600">
+          <p role="status" className="text-neutral-600">
             Loading venues…
           </p>
         ) : venues.isError ? (
@@ -47,7 +47,7 @@ export function AdminVenuesPage() {
             </button>
           </div>
         ) : venues.data.items.length === 0 ? (
-          <p className="text-slate-700">
+          <p className="text-neutral-700">
             {venues.data.total > 0 ? 'There’s nothing on this page.' : 'No venues yet.'}
           </p>
         ) : (
@@ -72,7 +72,7 @@ function VenueTable({ venues }: { venues: AdminVenueSummary[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[40rem] border-collapse">
         <caption className="sr-only">Venues, by name</caption>
-        <thead className="border-b border-slate-300 text-sm text-slate-600">
+        <thead className="border-b border-neutral-300 text-sm text-neutral-600">
           <tr>
             <th scope="col" className={TABLE_CELL}>
               Venue
@@ -90,12 +90,12 @@ function VenueTable({ venues }: { venues: AdminVenueSummary[] }) {
         </thead>
         <tbody>
           {venues.map((venue) => (
-            <tr key={venue.id} className="border-b border-slate-200">
+            <tr key={venue.id} className="border-b border-neutral-200">
               <th scope="row" className={`${TABLE_CELL} font-normal`}>
                 <Link to={`/admin/venues/${venue.id}`} className={LINK_CLASS}>
                   {venue.name}
                 </Link>
-                <span className="block text-sm text-slate-600">
+                <span className="block text-sm text-neutral-600">
                   {venue.city} · {venue.timezone}
                 </span>
               </th>

@@ -3,6 +3,7 @@ import { Link, useRouteError } from 'react-router';
 
 import { browserLocation } from '../app/browser-location.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /**
  * The route error boundary (`errorElement` in `routes.tsx`): a page that failed to render. It keeps
@@ -22,7 +23,7 @@ export function ErrorPage() {
     <>
       <PageTitle title="Something went wrong" />
       <h1 className="text-3xl font-bold tracking-tight">Something went wrong</h1>
-      <p className="mt-4 text-slate-600">
+      <p className="mt-4 text-neutral-600">
         This page couldn’t be shown. Reload it to try again; if that doesn’t help, start over from
         the home page.
       </p>
@@ -32,16 +33,12 @@ export function ErrorPage() {
           onClick={() => {
             browserLocation.reload();
           }}
-          className="rounded-md bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800"
+          className={buttonClass()}
         >
           Reload the page
         </button>
         {/* A full page load: whatever broke may live in the app's in-memory state. */}
-        <Link
-          to="/"
-          reloadDocument
-          className="font-medium text-indigo-700 underline underline-offset-4"
-        >
+        <Link to="/" reloadDocument className={TEXT_LINK_CLASS}>
           Go to the home page
         </Link>
       </div>

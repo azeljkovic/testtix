@@ -87,15 +87,16 @@ const HEADER = `/*
  */`;
 
 function themeColor(themeCss: string, name: string): Oklch & { css: string } {
-  const match = new RegExp(`--color-${name}: (oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+)\\))`).exec(
-    themeCss,
-  );
+  // Greys (`neutral`) have no hue: `oklch(98.5% 0 none)`.
+  const match = new RegExp(
+    `--color-${name}: (oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+|none)\\))`,
+  ).exec(themeCss);
   if (!match) throw new Error(`Tailwind's theme has no --color-${name}`);
   return {
     css: match[1] ?? '',
     l: Number(match[2]) / 100,
     c: Number(match[3]),
-    h: Number(match[4]),
+    h: match[4] === 'none' ? 0 : Number(match[4]),
   };
 }
 

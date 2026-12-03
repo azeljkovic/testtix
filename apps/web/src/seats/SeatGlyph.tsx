@@ -6,15 +6,15 @@ import { SEAT_STATES, type SeatState } from './selection.js';
  * sold ones a cross, and seats that aren't on sale are an empty dashed outline.
  */
 const STATE_CLASSES: Record<SeatState, string> = {
-  AVAILABLE: 'border-2 border-indigo-600 bg-white text-indigo-900',
-  SELECTED: 'border-2 border-indigo-700 bg-indigo-700 text-white',
+  AVAILABLE: 'border-2 border-neutral-900 bg-white text-neutral-900',
+  SELECTED: 'border-2 border-neutral-900 bg-neutral-900 text-yellow-400',
   HELD: 'border-2 border-amber-600 bg-amber-100 text-amber-900',
-  SOLD: 'border-2 border-slate-500 bg-slate-300 text-slate-800',
-  NOT_ON_SALE: 'border border-dashed border-slate-400 bg-transparent text-slate-400',
+  SOLD: 'border-2 border-neutral-500 bg-neutral-300 text-neutral-800',
+  NOT_ON_SALE: 'border border-dashed border-neutral-400 bg-transparent text-neutral-400',
 };
 
 export const SEAT_GLYPH_CLASS =
-  'flex size-7 shrink-0 items-center justify-center rounded-md text-[0.625rem] font-semibold tabular-nums';
+  'flex size-7 shrink-0 items-center justify-center text-[0.625rem] font-semibold tabular-nums';
 
 export function seatGlyphClass(state: SeatState): string {
   return `${SEAT_GLYPH_CLASS} ${STATE_CLASSES[state]}`;
@@ -72,10 +72,10 @@ const LEGEND_LABELS: Record<SeatState, string> = {
 export function SeatLegend() {
   return (
     <section aria-labelledby="seat-key-heading">
-      <h2 id="seat-key-heading" className="text-sm font-semibold text-slate-900">
+      <h2 id="seat-key-heading" className="text-sm font-semibold text-neutral-900">
         Seat key
       </h2>
-      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-700">
         {SEAT_STATES.map((state) => (
           <li key={state} className="flex items-center gap-2">
             <span className={seatGlyphClass(state)}>

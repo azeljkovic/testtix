@@ -11,6 +11,7 @@ import { showSubmitError } from '../forms/form-errors.js';
 import { SubmitButton } from '../forms/SubmitButton.js';
 import { TextField } from '../forms/TextField.js';
 import { PageTitle } from '../layout/PageTitle.js';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
@@ -59,12 +60,9 @@ export function LoginPage() {
         />
         <SubmitButton isPending={formState.isSubmitting}>Log in</SubmitButton>
       </form>
-      <p className="mt-6 text-slate-600">
+      <p className="mt-6 text-neutral-600">
         New to TestTix?{' '}
-        <Link
-          to={authPagePath('/register', redirectParam ?? '/')}
-          className="font-medium text-indigo-700 underline underline-offset-4"
-        >
+        <Link to={authPagePath('/register', redirectParam ?? '/')} className={TEXT_LINK_CLASS}>
           Create an account
         </Link>
       </p>

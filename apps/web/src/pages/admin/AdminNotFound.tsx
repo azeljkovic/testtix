@@ -21,7 +21,7 @@ export function AdminNotFound({ what, error, retry }: AdminNotFoundProps) {
       <>
         <PageTitle title={title} />
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-4 text-slate-600">It may have been deleted.</p>
+        <p className="mt-4 text-neutral-600">It may have been deleted.</p>
         <Link to={listPath} className={`mt-6 inline-block ${LINK_CLASS}`}>
           Back to all {what}s
         </Link>
@@ -33,7 +33,7 @@ export function AdminNotFound({ what, error, retry }: AdminNotFoundProps) {
     <>
       <PageTitle title={title} />
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+      <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
         <p>{errorMessage(error)}</p>
         <button type="button" onClick={retry} className={LINK_CLASS}>
           Try again

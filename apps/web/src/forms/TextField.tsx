@@ -24,7 +24,7 @@ interface TextFieldProps<Values extends FieldValues, Transformed = Values> {
 }
 
 const INPUT_CLASS =
-  'rounded-md border border-slate-400 bg-white px-3 py-2 text-slate-900 data-[invalid]:border-red-700';
+  'border border-neutral-900 bg-white px-3 py-2 text-neutral-900 data-[invalid]:border-red-700';
 
 /**
  * A labelled text input bound to a React Hook Form field. React Aria links the label, description and
@@ -58,14 +58,14 @@ export function TextField<Values extends FieldValues, Transformed = Values>({
           autoComplete={autoComplete}
           className="flex flex-col gap-1"
         >
-          <Label className="font-medium text-slate-900">{label}</Label>
+          <Label className="font-medium text-neutral-900">{label}</Label>
           {multiline ? (
             <TextArea ref={field.ref} rows={6} className={INPUT_CLASS} />
           ) : (
             <Input ref={field.ref} inputMode={inputMode} className={INPUT_CLASS} />
           )}
           {description !== undefined && (
-            <Text slot="description" className="text-sm text-slate-600">
+            <Text slot="description" className="text-sm text-neutral-600">
               {description}
             </Text>
           )}

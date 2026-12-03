@@ -16,10 +16,9 @@ import { seatQueries } from '../seats/queries.js';
 import { formatWait, positionSentence } from '../waiting-room/format.js';
 import { queueQueries } from '../waiting-room/queries.js';
 import { SalesCountdown } from '../waiting-room/SalesCountdown.js';
+import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
 
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
-const BUTTON_CLASS =
-  'self-start rounded-md bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800 aria-disabled:cursor-wait aria-disabled:opacity-70';
+const BUTTON_CLASS = `self-start ${buttonClass()}`;
 
 /** The heading of each status shown here (`ADMITTED` goes straight to the seat map): also the page title. */
 const STATUS_HEADINGS: Record<Exclude<QueueStatus, 'ADMITTED'>, string> = {
@@ -82,7 +81,7 @@ function Loading({ text }: { text: string }) {
   return (
     <>
       <PageTitle title="Waiting room" />
-      <p role="status" className="text-slate-600">
+      <p role="status" className="text-neutral-600">
         {text}
       </p>
     </>
@@ -94,9 +93,9 @@ function LoadError({ error, retry }: { error: unknown; retry: () => void }) {
     <>
       <PageTitle title="Waiting room unavailable" />
       <h1 className="text-3xl font-bold tracking-tight">We couldn’t get you into the queue</h1>
-      <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+      <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
         <p>{errorMessage(error)}</p>
-        <button type="button" onClick={retry} className={LINK_CLASS}>
+        <button type="button" onClick={retry} className={TEXT_LINK_CLASS}>
           Try again
         </button>
       </div>
@@ -109,10 +108,10 @@ function SalesEnded({ event }: { event: CatalogueEvent }) {
     <>
       <PageTitle title="Sales have ended" />
       <h1 className="text-3xl font-bold tracking-tight">Sales have ended</h1>
-      <p className="mt-4 text-slate-700">
+      <p className="mt-4 text-neutral-700">
         {event.title} has started, so its waiting room is closed and tickets are no longer sold.
       </p>
-      <Link to={`/events/${event.slug}`} className={`mt-6 inline-block ${LINK_CLASS}`}>
+      <Link to={`/events/${event.slug}`} className={`mt-6 inline-block ${TEXT_LINK_CLASS}`}>
         Back to the event
       </Link>
     </>
@@ -135,10 +134,10 @@ function QueueView({ event, entry, status, onSalesOpen, pollError }: QueueViewPr
   return (
     <>
       <PageTitle title={STATUS_HEADINGS[status]} />
-      <Link to={`/events/${event.slug}`} className={LINK_CLASS}>
+      <Link to={`/events/${event.slug}`} className={TEXT_LINK_CLASS}>
         ‹ Back to the event
       </Link>
-      <p className="mt-6 text-lg text-slate-700">
+      <p className="mt-6 text-lg text-neutral-700">
         {event.title} ·{' '}
         <time dateTime={event.startsAt}>{formatEventDateTime(event.startsAt, timezone)}</time> ·{' '}
         {event.venue.name}
@@ -146,7 +145,7 @@ function QueueView({ event, entry, status, onSalesOpen, pollError }: QueueViewPr
       {/* One live region for the status and your place, so each change is announced. */}
       <div
         role="status"
-        className={`mt-4 flex max-w-2xl flex-col gap-2 rounded-lg border p-5 ${STATUS_PANEL_CLASS[status]}`}
+        className={`mt-4 flex max-w-2xl flex-col gap-2 border p-5 ${STATUS_PANEL_CLASS[status]}`}
       >
         <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold tracking-tight">
           {STATUS_HEADINGS[status]}
@@ -154,7 +153,7 @@ function QueueView({ event, entry, status, onSalesOpen, pollError }: QueueViewPr
         <StatusMessage event={event} entry={entry} status={status} />
       </div>
       {pollError !== undefined && (
-        <p className="mt-3 text-sm text-slate-700">
+        <p className="mt-3 text-sm text-neutral-700">
           We couldn’t check for updates: {pollError} We’ll keep trying.
         </p>
       )}
@@ -169,18 +168,18 @@ function QueueView({ event, entry, status, onSalesOpen, pollError }: QueueViewPr
         )}
         {status === 'WAITING' && entry.position !== null && (
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-            <dt className="font-medium text-slate-600">Your place</dt>
+            <dt className="font-medium text-neutral-600">Your place</dt>
             <dd className="tabular-nums">{entry.position.toLocaleString(LOCALE)}</dd>
-            <dt className="font-medium text-slate-600">People in the queue</dt>
+            <dt className="font-medium text-neutral-600">People in the queue</dt>
             <dd className="tabular-nums">{entry.queueLength.toLocaleString(LOCALE)}</dd>
-            <dt className="font-medium text-slate-600">Estimated wait</dt>
+            <dt className="font-medium text-neutral-600">Estimated wait</dt>
             <dd>{formatWait(entry.estimatedWaitMs ?? 0)}</dd>
           </dl>
         )}
         {status === 'EXPIRED' ? (
           <Expired event={event} headingRef={headingRef} />
         ) : (
-          <p className="text-slate-700">
+          <p className="text-neutral-700">
             Keep this page open: when it’s your turn, we’ll take you to the seat map. Leaving the
             page doesn’t cost you your place.
           </p>
@@ -247,12 +246,12 @@ function Expired({
   return (
     <>
       {hold.data !== undefined && hold.data !== null && (
-        <div className="flex flex-col items-start gap-2 rounded-md border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
+        <div className="flex flex-col items-start gap-2 border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
           <p>
             You still have {ticketCount(hold.data.items.length)} on hold. Your hold lasts until its
             own timer runs out, so you can still check out.
           </p>
-          <Link to={`/events/${event.slug}/checkout`} className={LINK_CLASS}>
+          <Link to={`/events/${event.slug}/checkout`} className={TEXT_LINK_CLASS}>
             Check out
           </Link>
         </div>

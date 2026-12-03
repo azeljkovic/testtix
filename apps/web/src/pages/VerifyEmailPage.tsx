@@ -9,8 +9,7 @@ import { ResendVerification } from '../auth/ResendVerification.js';
 import { SESSION_QUERY_KEY, useSession } from '../auth/session.js';
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
-
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
+import { TEXT_LINK_CLASS } from '../ui/styles.js';
 
 /** Landing page of the link in the verification email: `/verify-email?token=…`. */
 export function VerifyEmailPage() {
@@ -58,7 +57,7 @@ export function VerifyEmailPage() {
     return (
       <Result title="Email verified">
         <p>Thanks, your email address is verified. You can now buy tickets.</p>
-        <Link to="/events" className={LINK_CLASS}>
+        <Link to="/events" className={TEXT_LINK_CLASS}>
           Browse events
         </Link>
       </Result>
@@ -89,7 +88,7 @@ export function VerifyEmailPage() {
   return (
     <Result title="We couldn’t verify your email">
       <p role="alert">{errorMessage(error)}</p>
-      <button type="button" onClick={() => void verification.refetch()} className={LINK_CLASS}>
+      <button type="button" onClick={() => void verification.refetch()} className={TEXT_LINK_CLASS}>
         Try again
       </button>
     </Result>
@@ -98,9 +97,9 @@ export function VerifyEmailPage() {
 
 function Result({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex max-w-2xl flex-col items-start gap-4 text-slate-700">
+    <div className="flex max-w-2xl flex-col items-start gap-4 text-neutral-700">
       <PageTitle title={title} />
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-neutral-900">{title}</h1>
       {children}
     </div>
   );
@@ -113,7 +112,7 @@ function GetNewLink() {
   if (session === null) {
     return (
       <p>
-        <Link to={authPagePath('/login', '/account')} className={LINK_CLASS}>
+        <Link to={authPagePath('/login', '/account')} className={TEXT_LINK_CLASS}>
           Log in
         </Link>{' '}
         to get a new verification email.

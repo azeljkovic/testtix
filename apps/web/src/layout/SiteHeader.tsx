@@ -8,9 +8,18 @@ const NAV_ITEMS = [{ to: '/events', label: 'Events' }] as const;
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="on-dark bg-neutral-900 text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:gap-6">
-        <Link to="/" className="text-xl font-bold tracking-tight text-indigo-700">
+        <Link
+          to="/"
+          className="flex items-center gap-2.5 font-mono text-xl font-semibold tracking-tight text-white uppercase"
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-8 items-center justify-center bg-yellow-400 text-base text-neutral-900"
+          >
+            TT
+          </span>
           {APP_NAME}
           <span className="sr-only"> home</span>
         </Link>
@@ -21,7 +30,7 @@ export function SiteHeader() {
                 {/* NavLink sets aria-current="page" on the active link. */}
                 <NavLink
                   to={to}
-                  className="font-medium text-slate-700 hover:text-indigo-700 aria-[current=page]:text-indigo-700 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+                  className="font-mono font-medium text-white decoration-2 underline-offset-4 hover:underline aria-[current=page]:text-yellow-400 aria-[current=page]:underline"
                 >
                   {label}
                 </NavLink>

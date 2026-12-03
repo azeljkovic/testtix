@@ -11,7 +11,7 @@ export function ApiStatus() {
   });
 
   const [label, dotClass] = isPending
-    ? ['Checking API…', 'bg-slate-400']
+    ? ['Checking API…', 'bg-neutral-400']
     : isSuccess
       ? ['API online', 'bg-emerald-600']
       : ['API offline', 'bg-red-600'];

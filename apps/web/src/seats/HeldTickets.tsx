@@ -47,7 +47,7 @@ interface HeldTicketsProps {
   /** The list's accessible name. */
   label: string;
   /** Tailwind classes for the dividers, to match the surrounding panel. */
-  tone?: 'emerald' | 'slate';
+  tone?: 'emerald' | 'neutral';
 }
 
 /** The tickets of a hold or order, one line per seat or GA section, with the count and total. */
@@ -56,7 +56,7 @@ export function HeldTickets({ items, totalCents, label, tone = 'emerald' }: Held
   const [divide, border] =
     tone === 'emerald'
       ? ['divide-emerald-200', 'border-emerald-300']
-      : ['divide-slate-200', 'border-slate-300'];
+      : ['divide-neutral-200', 'border-neutral-300'];
   return (
     <>
       <ul aria-label={label} className={`flex flex-col divide-y ${divide}`}>
@@ -70,8 +70,8 @@ export function HeldTickets({ items, totalCents, label, tone = 'emerald' }: Held
       <dl className={`grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-t ${border} pt-3`}>
         <dt>Tickets</dt>
         <dd className="text-right tabular-nums">{items.length.toString()}</dd>
-        <dt className="font-semibold text-slate-900">Total</dt>
-        <dd className="text-right font-semibold text-slate-900 tabular-nums">
+        <dt className="font-semibold text-neutral-900">Total</dt>
+        <dd className="text-right font-semibold text-neutral-900 tabular-nums">
           {formatPrice(totalCents)}
         </dd>
       </dl>
@@ -85,8 +85,8 @@ export function TimeLeft({ seconds, label = 'Time left' }: { seconds: number; la
   const lastMinute = seconds <= LAST_MINUTE_SECONDS;
   return (
     <p
-      className={`flex items-baseline justify-between gap-3 rounded-md px-3 py-2 ${
-        lastMinute ? 'bg-red-100 text-red-900' : 'bg-white text-slate-900'
+      className={`flex items-baseline justify-between gap-3 px-3 py-2 ${
+        lastMinute ? 'bg-red-100 text-red-900' : 'bg-white text-neutral-900'
       }`}
     >
       <span id={labelId}>{label}</span>

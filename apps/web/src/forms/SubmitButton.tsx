@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { buttonClass } from '../ui/styles.js';
 
 interface SubmitButtonProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function SubmitButton({ children, isPending = false }: SubmitButtonProps)
       onClick={(event) => {
         if (isPending) event.preventDefault();
       }}
-      className="rounded-md bg-indigo-700 px-5 py-2.5 font-semibold text-white hover:bg-indigo-800 aria-disabled:cursor-wait aria-disabled:opacity-70"
+      className={buttonClass()}
     >
       {children}
     </button>

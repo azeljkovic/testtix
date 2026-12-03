@@ -12,12 +12,10 @@ import { formatOrderedAt, ticketPlace } from '../orders/format.js';
 import { orderQueries } from '../orders/queries.js';
 import { useCountdown } from '../seats/countdown.js';
 import { HeldTickets, TimeLeft } from '../seats/HeldTickets.js';
+import { buttonClass, TEXT_LINK_CLASS } from '../ui/styles.js';
 
-const LINK_CLASS = 'font-medium text-indigo-700 underline underline-offset-4';
-const PRIMARY_LINK_CLASS =
-  'rounded-md bg-indigo-700 px-5 py-2.5 text-center font-semibold text-white hover:bg-indigo-800';
-const SECONDARY_LINK_CLASS =
-  'rounded-md border border-slate-300 bg-white px-5 py-2.5 text-center font-semibold text-slate-800 hover:bg-slate-100';
+const PRIMARY_LINK_CLASS = buttonClass();
+const SECONDARY_LINK_CLASS = buttonClass('secondary');
 
 /** The heading of each status: also the page title. */
 const STATUS_HEADINGS: Record<OrderStatus, string> = {
@@ -57,9 +55,9 @@ export function OrderPage() {
         <>
           <PageTitle title="Order unavailable" />
           <h1 className="text-3xl font-bold tracking-tight">We couldn’t load your order</h1>
-          <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-slate-700">
+          <div role="alert" className="mt-4 flex flex-col items-start gap-3 text-neutral-700">
             <p>{errorMessage(order.error)}</p>
-            <button type="button" onClick={() => void order.refetch()} className={LINK_CLASS}>
+            <button type="button" onClick={() => void order.refetch()} className={TEXT_LINK_CLASS}>
               Try again
             </button>
           </div>
@@ -69,7 +67,7 @@ export function OrderPage() {
     return (
       <>
         <PageTitle title="Loading order" />
-        <p role="status" className="text-slate-600">
+        <p role="status" className="text-neutral-600">
           Loading your order…
         </p>
       </>
@@ -91,11 +89,11 @@ function OrderNotFound() {
     <>
       <PageTitle title="Order not found" />
       <h1 className="text-3xl font-bold tracking-tight">Order not found</h1>
-      <p className="mt-4 text-slate-600">
+      <p className="mt-4 text-neutral-600">
         There’s no order of yours at this address. If someone sent you this link, log in with the
         account that placed the order.
       </p>
-      <Link to="/orders" className={`mt-6 inline-block ${LINK_CLASS}`}>
+      <Link to="/orders" className={`mt-6 inline-block ${TEXT_LINK_CLASS}`}>
         Your orders
       </Link>
     </>
@@ -116,24 +114,24 @@ function OrderDetails({ order, onDeadline, pollError }: OrderDetailsProps) {
   return (
     <>
       <PageTitle title={STATUS_HEADINGS[status]} />
-      <Link to="/orders" className={LINK_CLASS}>
+      <Link to="/orders" className={TEXT_LINK_CLASS}>
         ‹ Your orders
       </Link>
       {/* One live region for the whole status, so each change is announced. */}
       <div
         role="status"
-        className={`mt-6 flex flex-col gap-2 rounded-lg border p-5 ${STATUS_PANEL_CLASS[status]}`}
+        className={`mt-6 flex flex-col gap-2 border p-5 ${STATUS_PANEL_CLASS[status]}`}
       >
         <h1 className="text-3xl font-bold tracking-tight">{STATUS_HEADINGS[status]}</h1>
         <StatusMessage order={order} />
       </div>
       {pollError !== undefined && (
-        <p className="mt-3 text-sm text-slate-700">
+        <p className="mt-3 text-sm text-neutral-700">
           We couldn’t check for updates: {pollError} We’ll keep trying.
         </p>
       )}
       {order.refundDue && (
-        <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 p-4 text-amber-950">
+        <p className="mt-4 border border-amber-300 bg-amber-50 p-4 text-amber-950">
           We received a payment for this order that it couldn’t use, so no tickets were sold for it.
           The payment will be refunded.
         </p>
@@ -158,23 +156,23 @@ function OrderDetails({ order, onDeadline, pollError }: OrderDetailsProps) {
           Order summary
         </h2>
         <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          <dt className="font-medium text-slate-600">Event</dt>
+          <dt className="font-medium text-neutral-600">Event</dt>
           <dd>
-            <Link to={eventHref} className={LINK_CLASS}>
+            <Link to={eventHref} className={TEXT_LINK_CLASS}>
               {event.title}
             </Link>
           </dd>
-          <dt className="font-medium text-slate-600">When</dt>
+          <dt className="font-medium text-neutral-600">When</dt>
           <dd>
             <time dateTime={event.startsAt}>
               {formatEventDateTime(event.startsAt, event.venue.timezone)}
             </time>
           </dd>
-          <dt className="font-medium text-slate-600">Venue</dt>
+          <dt className="font-medium text-neutral-600">Venue</dt>
           <dd>{event.venue.name}</dd>
-          <dt className="font-medium text-slate-600">Order number</dt>
+          <dt className="font-medium text-neutral-600">Order number</dt>
           <dd className="font-mono text-sm break-all">{order.id}</dd>
-          <dt className="font-medium text-slate-600">Ordered</dt>
+          <dt className="font-medium text-neutral-600">Ordered</dt>
           <dd>
             <time dateTime={order.createdAt}>{formatOrderedAt(order.createdAt)}</time>
           </dd>
@@ -187,7 +185,7 @@ function OrderDetails({ order, onDeadline, pollError }: OrderDetailsProps) {
               items={order.items}
               totalCents={order.totalCents}
               label="Tickets in this order"
-              tone="slate"
+              tone="neutral"
             />
           </div>
         )}
@@ -265,7 +263,7 @@ function TicketList({ order }: { order: Order }) {
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       <h3 className="text-lg font-semibold">Your tickets</h3>
-      <ul aria-label="Your tickets" className="flex flex-col divide-y divide-slate-200">
+      <ul aria-label="Your tickets" className="flex flex-col divide-y divide-neutral-200">
         {order.items.map((item) => {
           const place = ticketPlace(item);
           return (
@@ -276,11 +274,12 @@ function TicketList({ order }: { order: Order }) {
               <span className="grow font-medium">{place}</span>
               <span className="tabular-nums">{formatTicketPrice(item.priceCents)}</span>
               {item.ticket !== null && (
-                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-4 text-sm text-slate-600">
+                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-4 text-sm text-neutral-600">
                   <span>
-                    Ticket code <span className="font-mono text-slate-900">{item.ticket.code}</span>
+                    Ticket code{' '}
+                    <span className="font-mono text-neutral-900">{item.ticket.code}</span>
                   </span>
-                  <a href={ticketPdfUrl(item.ticket.id)} download className={LINK_CLASS}>
+                  <a href={ticketPdfUrl(item.ticket.id)} download className={TEXT_LINK_CLASS}>
                     Download PDF<span className="sr-only">: {place}</span>
                   </a>
                 </span>
@@ -289,7 +288,7 @@ function TicketList({ order }: { order: Order }) {
           );
         })}
       </ul>
-      <p className="flex justify-between border-t border-slate-300 pt-3 font-semibold">
+      <p className="flex justify-between border-t border-neutral-300 pt-3 font-semibold">
         <span>Total</span>
         <span className="tabular-nums">{formatPrice(order.totalCents)}</span>
       </p>

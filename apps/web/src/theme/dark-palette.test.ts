@@ -24,7 +24,7 @@ function appSource(): string {
 describe('dark palette', () => {
   it('dark-palette.css covers every palette hue the app uses', async () => {
     const hues = usedHues(themeCss, appSource());
-    expect(hues).toContain('slate');
+    expect(hues).toContain('neutral');
 
     // Fails when the file is out of date; `vitest -u` rewrites it (see the file's header).
     await expect(darkPaletteCss(themeCss, hues)).toMatchFileSnapshot('./dark-palette.css');

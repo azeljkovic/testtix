@@ -19,7 +19,7 @@ export function SalesCountdown({ salesOpenAt, onOpen }: SalesCountdownProps) {
   const labelId = useId();
   if (left === 0) return null;
   return (
-    <p className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-md bg-white px-3 py-2 text-slate-900">
+    <p className="flex flex-wrap items-baseline justify-between gap-x-3 bg-white px-3 py-2 text-neutral-900">
       <span id={labelId}>Sales open in</span>
       <span role="timer" aria-labelledby={labelId} className="text-2xl font-bold tabular-nums">
         {formatLongCountdown(left)}

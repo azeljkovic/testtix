@@ -30,10 +30,10 @@ export function pageItems(page: number, totalPages: number): (number | typeof GA
   return items;
 }
 
-const ITEM_CLASS = 'inline-flex min-w-10 justify-center rounded-md border px-3 py-2 font-medium';
-const LINK_CLASS = `${ITEM_CLASS} border-slate-300 bg-white text-indigo-700 hover:bg-slate-100`;
-const CURRENT_CLASS = `${ITEM_CLASS} border-indigo-700 bg-indigo-700 text-white`;
-const DISABLED_CLASS = `${ITEM_CLASS} border-slate-200 text-slate-500`;
+const ITEM_CLASS = 'inline-flex min-w-10 justify-center border px-3 py-2 font-mono font-medium';
+const LINK_CLASS = `${ITEM_CLASS} border-neutral-900 bg-white text-neutral-900 hover:bg-yellow-100`;
+const CURRENT_CLASS = `${ITEM_CLASS} border-neutral-900 bg-neutral-900 text-yellow-400`;
+const DISABLED_CLASS = `${ITEM_CLASS} border-neutral-200 text-neutral-500`;
 
 /** Previous / next and numbered page links. Every page is a real URL. */
 export function Pagination({ page, totalPages, hrefFor, onNavigate }: PaginationProps) {
@@ -58,7 +58,7 @@ export function Pagination({ page, totalPages, hrefFor, onNavigate }: Pagination
         {pageItems(page, totalPages).map((item, index) => (
           <li key={item === GAP ? `gap-${String(index)}` : item}>
             {item === GAP ? (
-              <span aria-hidden="true" className="px-1 text-slate-500">
+              <span aria-hidden="true" className="px-1 text-neutral-500">
                 …
               </span>
             ) : item === page ? (
