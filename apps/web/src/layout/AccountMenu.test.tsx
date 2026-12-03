@@ -56,8 +56,8 @@ describe('account menu', () => {
     await user.click(await screen.findByRole('button', { name: 'Grace Hopper, account menu' }));
     await user.click(screen.getByRole('menuitem', { name: 'Admin' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Events' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/admin/events');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin');
   });
 
   it('logs out from a guarded page to the home page, never via the login page', async () => {

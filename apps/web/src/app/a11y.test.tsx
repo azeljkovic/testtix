@@ -104,6 +104,7 @@ describe('accessibility (axe)', () => {
 
   describe('admin', () => {
     it.each([
+      ['/admin', 'Overview', 'Midnight Echoes Live'],
       ['/admin/events', 'Events', 'Midnight Echoes Live'],
       [`/admin/events/${publishedEvent.id}`, 'Midnight Echoes Live', 'Early bird'],
       ['/admin/events/new', 'New event', 'Title'],

@@ -2071,6 +2071,8 @@ export interface components {
         /** @enum {string} */
         EventStatus: "DRAFT" | "PUBLISHED" | "CANCELLED";
         /** @enum {string} */
+        EventTimeframe: "upcoming" | "past";
+        /** @enum {string} */
         EventSeating: "SEATED" | "GA" | "MIXED";
         /** @enum {string} */
         EventAvailability: "SALES_NOT_OPEN" | "ON_SALE" | "SOLD_OUT" | "SALES_ENDED";
@@ -2971,6 +2973,8 @@ export interface operations {
                 status?: components["schemas"]["EventStatus"];
                 /** @description Only events at this venue */
                 venueId?: string;
+                /** @description Only events that haven’t ended yet (`upcoming`, soonest first) or have ended (`past`, latest first), at the server clock. Without it: every event, by start time. */
+                when?: components["schemas"]["EventTimeframe"];
             };
             header?: never;
             path?: never;
