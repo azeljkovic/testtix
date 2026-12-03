@@ -81,3 +81,38 @@ export function formatPriceRange({ minCents, maxCents }: { minCents: number; max
 export function ticketCount(count: number): string {
   return `${count.toLocaleString(LOCALE)} ${count === 1 ? 'ticket' : 'tickets'}`;
 }
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 86_400_000;
+
+/** The calendar date of an instant in a time zone, as a day number (days since 1970-01-01). */
+function zonedDay(ms: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(ms);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((candidate) => candidate.type === type)?.value);
+  return Date.UTC(part('year'), part('month') - 1, part('day')) / DAY_MS;
+}
+
+/**
+ * How soon an event starts, at `nowMs`: "Starts in 25 minutes" (rounded up) and "Starts in 3 hours"
+ * (rounded down) in its last 24 hours; before that by calendar days in the venue's time zone,
+ * "Starts tomorrow" or "Starts in 9 days". Then "Happening now" until it ends, and "Ended".
+ */
+export function formatStartsIn(
+  { startsAt, endsAt, timeZone }: { startsAt: string; endsAt: string; timeZone: string },
+  nowMs: number,
+): string {
+  const start = Date.parse(startsAt);
+  if (nowMs >= Date.parse(endsAt)) return 'Ended';
+  if (nowMs >= start) return 'Happening now';
+  const relative = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
+  const minutes = Math.ceil((start - nowMs) / MINUTE_MS);
+  if (minutes < 60) return `Starts ${relative.format(minutes, 'minute')}`;
+  if (minutes < 24 * 60) return `Starts ${relative.format(Math.floor(minutes / 60), 'hour')}`;
+  return `Starts ${relative.format(zonedDay(start, timeZone) - zonedDay(nowMs, timeZone), 'day')}`;
+}

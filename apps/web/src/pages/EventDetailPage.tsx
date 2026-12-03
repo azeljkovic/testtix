@@ -11,11 +11,13 @@ import {
   formatEventDateTime,
   formatEventTimeRange,
   formatPriceRange,
+  formatStartsIn,
   NOT_ON_SALE_NOTES,
   SEATING_LABELS,
   SECTION_TYPE_LABELS,
   ticketCount,
 } from '../catalogue/format.js';
+import { useEventClock } from '../catalogue/event-clock.js';
 import { catalogueQueries } from '../catalogue/queries.js';
 import { errorMessage } from '../forms/form-errors.js';
 import { PageTitle } from '../layout/PageTitle.js';
@@ -81,6 +83,11 @@ interface EventDetailsProps {
 
 function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
   const { timezone } = event.venue;
+  const now = useEventClock(event.startsAt, event.endsAt);
+  // The opening date only matters while it is ahead: by the server (the availability) and by the
+  // browser clock, which ends a drop's countdown and refetches the event.
+  const salesOpenAhead =
+    event.availability === 'SALES_NOT_OPEN' && Date.parse(event.salesOpenAt) > now;
 
   return (
     <>
@@ -101,6 +108,12 @@ function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
               <time dateTime={event.startsAt}>
                 {formatEventTimeRange(event.startsAt, event.endsAt, timezone)}
               </time>
+              <span className="mt-1 block font-mono text-sm text-neutral-600">
+                {formatStartsIn(
+                  { startsAt: event.startsAt, endsAt: event.endsAt, timeZone: timezone },
+                  now,
+                )}
+              </span>
             </Detail>
             <Detail term="Where">
               {event.venue.name}
@@ -108,11 +121,13 @@ function EventDetails({ event, onSalesOpen }: EventDetailsProps) {
               {event.venue.address}, {event.venue.city}
             </Detail>
             <Detail term="Prices">{formatPriceRange(event.priceRange)}</Detail>
-            <Detail term="Sales open">
-              <time dateTime={event.salesOpenAt}>
-                {formatEventDateTime(event.salesOpenAt, timezone)}
-              </time>
-            </Detail>
+            {salesOpenAhead && (
+              <Detail term="Sales open">
+                <time dateTime={event.salesOpenAt}>
+                  {formatEventDateTime(event.salesOpenAt, timezone)}
+                </time>
+              </Detail>
+            )}
             <Detail term="Per order">Up to {ticketCount(event.maxTicketsPerOrder)}</Detail>
           </dl>
           <TicketsCallToAction event={event} onSalesOpen={onSalesOpen} />

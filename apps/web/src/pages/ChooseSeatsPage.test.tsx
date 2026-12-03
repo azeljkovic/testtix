@@ -1,9 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { axe } from '../testing/axe.js';
-import { concert, meetup } from '../testing/catalogue-fixtures.js';
+import { concert, concertDetail, meetup } from '../testing/catalogue-fixtures.js';
+import { server } from '../testing/msw-server.js';
 import { problemResponse } from '../testing/problems.js';
+import { purchaseSteps } from '../testing/purchase-steps.js';
 import { renderApp } from '../testing/render.js';
 import { concertSeatMap, fixtureSeatId, meetupSeatMap } from '../testing/seat-fixtures.js';
 import { mockSeatMap, withSeatStatus } from '../testing/seats.js';
@@ -71,6 +74,25 @@ describe('seat map page', () => {
     expect(screen.getByRole('grid', { name: 'Balcony' })).toBeInTheDocument();
     expect(screen.queryByRole('grid', { name: 'Boxes' })).not.toBeInTheDocument();
     expect(screen.getByText('10 of 15 seats available · $89.00')).toBeInTheDocument();
+  });
+
+  it('starts the purchase steps at "Choose"', async () => {
+    renderApp(CONCERT_SEATS);
+    await stalls();
+
+    expect(purchaseSteps()).toEqual(['Choose (current)', 'Check out', 'Pay', 'Tickets']);
+  });
+
+  it('leaves out the "Pay" step for a free event', async () => {
+    server.use(
+      http.get(`/api/events/${concertDetail.slug}`, () =>
+        HttpResponse.json({ ...concertDetail, priceRange: { minCents: 0, maxCents: 0 } }),
+      ),
+    );
+    renderApp(CONCERT_SEATS);
+    await stalls();
+
+    expect(purchaseSteps()).toEqual(['Choose (current)', 'Check out', 'Tickets']);
   });
 
   it('labels rows and gives every seat a name with its price and status', async () => {
