@@ -34,7 +34,7 @@ export function EventBoard({
     // keeps the visually hidden text inside the box, or it would widen the page.
     <div className="relative overflow-x-auto border border-neutral-900 bg-white">
       <table aria-labelledby={labelledBy} className="w-full min-w-[44rem] border-collapse">
-        <thead className="bg-neutral-900 font-mono text-xs tracking-wider text-white uppercase">
+        <thead className="on-dark font-mono text-xs tracking-wider uppercase">
           <tr>
             <th scope="col" className={HEAD_CELL}>
               When
@@ -82,7 +82,7 @@ function EventRow({ event }: { event: CatalogueEventSummary }) {
         </time>
         <span
           className={`mt-1.5 inline-block px-1.5 py-0.5 text-xs font-semibold uppercase ${
-            soon ? 'bg-yellow-400 text-neutral-900' : 'bg-neutral-200 text-neutral-800'
+            soon ? 'bg-yellow-400 text-neutral-900 scheme-light' : 'bg-neutral-200 text-neutral-800'
           }`}
         >
           {formatStartsIn({ ...event, timeZone }, now)}

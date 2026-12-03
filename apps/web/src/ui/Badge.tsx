@@ -7,7 +7,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   danger: 'border-red-700 bg-red-50 text-red-900',
   warning: 'border-amber-600 bg-amber-50 text-amber-900',
   neutral: 'border-neutral-500 bg-neutral-100 text-neutral-800',
-  info: 'border-neutral-900 bg-yellow-400 text-neutral-900',
+  info: 'border-neutral-900 bg-yellow-400 text-neutral-900 scheme-light',
 };
 
 /** A short status label (on sale, confirmed, draft). Always text, never colour alone. */

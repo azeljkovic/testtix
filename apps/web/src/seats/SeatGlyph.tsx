@@ -8,8 +8,10 @@ import { SEAT_STATES, type SeatState } from './selection.js';
  */
 const STATE_CLASSES: Record<SeatState, string> = {
   AVAILABLE: 'border-2 border-neutral-900 bg-white text-neutral-900',
-  SELECTED: 'border-2 border-neutral-900 bg-neutral-900 text-yellow-400',
-  HELD_BY_YOU: 'border-2 border-neutral-900 bg-yellow-400 text-neutral-900',
+  SELECTED: 'inverse border-2',
+  // In the dark theme an outline, so it doesn't look like a selected seat (yellow there).
+  HELD_BY_YOU:
+    'border-2 border-neutral-900 bg-yellow-400 text-neutral-900 dark:border-yellow-400 dark:bg-white dark:text-yellow-400',
   HELD: 'border-2 border-amber-600 bg-amber-100 text-amber-900',
   SOLD: 'border-2 border-neutral-500 bg-neutral-300 text-neutral-800',
   NOT_ON_SALE: 'border border-dashed border-neutral-400 bg-transparent text-neutral-400',

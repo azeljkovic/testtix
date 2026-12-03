@@ -22,7 +22,7 @@ export function RootLayout() {
             event.preventDefault();
             document.getElementById(MAIN_CONTENT_ID)?.focus();
           }}
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:border-2 focus:border-neutral-900 focus:bg-yellow-400 focus:px-4 focus:py-2 focus:font-mono focus:font-semibold focus:text-neutral-900"
+          className="scheme-light sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:border-2 focus:border-neutral-900 focus:bg-yellow-400 focus:px-4 focus:py-2 focus:font-mono focus:font-semibold focus:text-neutral-900"
         >
           Skip to main content
         </a>

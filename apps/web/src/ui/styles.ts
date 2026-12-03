@@ -12,7 +12,7 @@ const BUTTON_BASE =
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'border-neutral-900 bg-neutral-900 text-yellow-400 hover:border-neutral-700 hover:bg-neutral-700',
+    'inverse hover:border-neutral-700 hover:bg-neutral-700 dark:hover:border-yellow-300 dark:hover:bg-yellow-300',
   secondary: 'border-neutral-900 bg-white text-neutral-900 hover:bg-yellow-100',
   danger: 'border-red-700 bg-white text-red-800 hover:bg-red-50',
 };
@@ -51,7 +51,7 @@ export const NAV_LINK_CLASS =
 
 /** An item in a React Aria menu (account, theme). */
 export const MENU_ITEM_CLASS =
-  'flex cursor-pointer items-center gap-2 px-3 py-2 text-neutral-800 outline-none data-[focused]:bg-yellow-400 data-[focused]:text-neutral-900';
+  'flex cursor-pointer items-center gap-2 px-3 py-2 text-neutral-800 outline-none data-[focused]:bg-yellow-400 data-[focused]:text-neutral-900 data-[focused]:scheme-light';
 
 /** A grey block standing in for content while it loads. */
 export const SKELETON_CLASS = 'bg-neutral-200';

@@ -131,7 +131,7 @@ function OrderViews({ current }: { current: OrderTimeframe }) {
             <Link
               to={ordersPath(when)}
               aria-current={when === current ? 'page' : undefined}
-              className="block border border-neutral-900 bg-white px-4 py-2 font-mono font-semibold text-neutral-900 hover:bg-yellow-100 aria-[current=page]:bg-neutral-900 aria-[current=page]:text-yellow-400"
+              className="block border border-neutral-900 bg-white px-4 py-2 font-mono font-semibold text-neutral-900 hover:bg-yellow-100 aria-[current=page]:inverse"
             >
               {VIEWS[when].label}
             </Link>

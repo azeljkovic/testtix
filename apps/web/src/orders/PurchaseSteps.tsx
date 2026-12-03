@@ -69,6 +69,6 @@ const STEP_CLASS: Record<StepState, string> = {
 
 const MARKER_CLASS: Record<StepState, string> = {
   done: 'border-neutral-900 bg-neutral-900 text-white',
-  current: 'border-neutral-900 bg-yellow-400 text-neutral-900',
+  current: 'border-neutral-900 bg-yellow-400 text-neutral-900 scheme-light',
   next: 'border-neutral-400 text-neutral-600',
 };

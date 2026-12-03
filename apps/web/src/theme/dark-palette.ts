@@ -8,6 +8,8 @@
  * page. The hue comes from the step itself and the chroma from its mirror step (50 ↔ 950), so tinted
  * backgrounds stay tinted and light text stays light; colours outside sRGB lose chroma until they
  * fit.
+ *
+ * The look is "split-flap": near-black neutral greys, with a few colours set by hand (`FIXED`).
  */
 
 export const PALETTE_STEPS = [
@@ -24,8 +26,23 @@ export const PALETTE_STEPS = [
   '950',
 ] as const;
 
-/** The dark theme's page colour, which `white` becomes. */
-const DARK_SURFACE: Oklch = { l: 0.18, c: 0.03, h: 265 };
+/** The dark theme's surface colour (cards, fields, menus), which `white` becomes: #171717. */
+const DARK_SURFACE: Oklch = { l: 0.205, c: 0, h: 0 };
+
+/**
+ * Colours the contrast rule doesn't decide. `light` keeps Tailwind's value in the dark theme too;
+ * anything else is the dark value.
+ * - `yellow-300` / `yellow-400` are the signal yellow (and its hover), the same in both themes. Text
+ *   on them needs a dark colour in both themes too, so a yellow fill with text is a light island
+ *   (`scheme-light`, or the `inverse` utility in `index.css`).
+ * - `stone-100` is the page (`<html>`, and fades that must match it): darker than the surfaces in
+ *   the dark theme, as it is in the light one.
+ */
+const FIXED: Readonly<Partial<Record<string, string>>> = {
+  'yellow-300': 'light',
+  'yellow-400': 'light',
+  'stone-100': 'oklch(16% 0 0)',
+};
 
 interface Oklch {
   l: number;
@@ -63,8 +80,13 @@ export function darkPaletteCss(themeCss: string, hues: readonly string[]): strin
         { l: 0, c: mirror.c, h: light.h },
         contrast * (surfaceLuminance + 0.05) - 0.05,
       );
+      const fixed = FIXED[name];
+      if (fixed === 'light') {
+        declarations.push(`--color-${name}: ${light.css};`);
+        return;
+      }
       // Tailwind's own value as written, so the light theme doesn't change at all.
-      declarations.push(`--color-${name}: light-dark(${light.css}, ${format(dark)});`);
+      declarations.push(`--color-${name}: light-dark(${light.css}, ${fixed ?? format(dark)});`);
     });
   }
 
@@ -83,7 +105,8 @@ const HEADER = `/*
  * \`pnpm --filter @testtix/web test -u src/theme\` and commit the result.
  *
  * Every palette colour the app uses is \`light-dark(<Tailwind's colour>, <dark colour>)\`, so the
- * light-mode classes (\`bg-white\`, \`text-slate-600\`, \`bg-amber-50\`) also make the dark theme.
+ * light-mode classes (\`bg-white\`, \`text-neutral-600\`, \`bg-amber-50\`) also make the dark theme.
+ * The signal yellow (\`yellow-300\`, \`yellow-400\`) is the same in both themes.
  */`;
 
 function themeColor(themeCss: string, name: string): Oklch & { css: string } {
