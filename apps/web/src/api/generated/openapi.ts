@@ -1553,6 +1553,11 @@ export interface components {
                 quantity: number;
             }[];
         };
+        HoldEvent_Output: {
+            /** @description For links to the event’s pages, such as its checkout */
+            slug: string;
+            title: string;
+        };
         HoldItem_Output: {
             /** Format: uuid */
             inventoryUnitId: string;
@@ -1576,6 +1581,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             eventId: string;
+            /** @description The event the tickets are for */
+            event: components["schemas"]["HoldEvent_Output"];
             /**
              * Format: date-time
              * @description After this (server clock) the tickets are released

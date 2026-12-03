@@ -70,14 +70,21 @@ export function useCountdown(
     };
   }, [deadline, now]);
 
-  const lastMinute = useEffectEvent(() => onLastMinute?.());
-  const previous = useRef(left);
-  useEffect(() => {
-    if (previous.current > LAST_MINUTE_SECONDS && left <= LAST_MINUTE_SECONDS && left > 0) {
-      lastMinute();
-    }
-    previous.current = left;
-  }, [left]);
+  useOnCrossing(left, LAST_MINUTE_SECONDS, () => onLastMinute?.());
 
   return left;
+}
+
+/**
+ * Calls `onCrossing` once when `secondsLeft` (from `useCountdown()`) drops from above `threshold`
+ * to `threshold` or below, before the time is up. A countdown that starts at or below `threshold`
+ * (a page opened late) never calls it.
+ */
+export function useOnCrossing(secondsLeft: number, threshold: number, onCrossing: () => void) {
+  const cross = useEffectEvent(onCrossing);
+  const previous = useRef(secondsLeft);
+  useEffect(() => {
+    if (previous.current > threshold && secondsLeft <= threshold && secondsLeft > 0) cross();
+    previous.current = secondsLeft;
+  }, [secondsLeft, threshold]);
 }

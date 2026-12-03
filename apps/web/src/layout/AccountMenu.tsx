@@ -48,7 +48,7 @@ export function AccountMenu() {
           className="flex items-center gap-1 font-mono font-medium text-white hover:underline hover:underline-offset-4"
         >
           {/* Names can be 100 characters long. */}
-          <span className="max-w-40 truncate sm:max-w-64">{user.name}</span>
+          <span className="max-w-24 truncate sm:max-w-64">{user.name}</span>
           <span aria-hidden="true">▾</span>
         </Button>
         <Popover

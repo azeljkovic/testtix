@@ -310,6 +310,7 @@ async function loadHold(tx: Db, holdId: string): Promise<Hold> {
     select: {
       id: true,
       eventId: true,
+      event: { select: { slug: true, title: true } },
       expiresAt: true,
       createdAt: true,
       inventoryUnits: {
@@ -338,6 +339,7 @@ async function loadHold(tx: Db, holdId: string): Promise<Hold> {
   return {
     id: hold.id,
     eventId: hold.eventId,
+    event: hold.event,
     expiresAt: hold.expiresAt.toISOString(),
     createdAt: hold.createdAt.toISOString(),
     totalCents: items.reduce((sum, item) => sum + item.priceCents, 0),

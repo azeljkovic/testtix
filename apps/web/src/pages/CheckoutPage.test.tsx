@@ -62,7 +62,8 @@ describe('checkout', () => {
     renderApp(CHECKOUT);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Check out' })).toBeInTheDocument();
-    expect(eventIds).toEqual([concert.id]);
+    // The page asks for the event's hold; the header for your latest hold (no event).
+    expect(eventIds.toSorted()).toEqual([concert.id, null].toSorted());
     expect(document.title).toBe('Check out: Midnight Echoes Live · TestTix');
     expect(screen.getByText(/Midnight Echoes Live ·/)).toHaveTextContent(
       'Midnight Echoes Live · Sat, Dec 12, 2026, 11:30 PM EST · Riverside Hall',

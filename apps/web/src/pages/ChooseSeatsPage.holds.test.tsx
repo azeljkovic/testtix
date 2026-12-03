@@ -110,7 +110,8 @@ describe('holding tickets', () => {
     });
     const { user } = renderApp(CONCERT_SEATS);
     await holdButtonReady();
-    expect(currentHoldRequests).toEqual([concert.id]);
+    // The page asks for the event's hold; the header for your latest hold (no event).
+    expect(currentHoldRequests.toSorted()).toEqual([concert.id, null].toSorted());
 
     await user.click(stallsSeat('B', 2));
     await user.click(stallsSeat('B', 1));

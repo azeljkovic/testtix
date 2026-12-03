@@ -12,12 +12,16 @@ import { admissionHeader } from './seats.js';
 export type Hold = components['schemas']['Hold_Output'];
 export type HoldItem = components['schemas']['HoldItem_Output'];
 
-/** `GET /holds/current?eventId=…`: your unexpired hold for the event, or `null` when there is none. */
+/**
+ * `GET /holds/current?eventId=…`: your unexpired hold for the event, or `null` when there is none.
+ * Without `eventId`: your most recent unexpired hold of any event.
+ */
 export async function fetchCurrentHold(
-  eventId: string,
+  eventId: string | undefined,
   signal?: AbortSignal,
 ): Promise<Hold | null> {
-  const result = await api.GET('/holds/current', { params: { query: { eventId } }, signal });
+  const query = eventId === undefined ? {} : { eventId };
+  const result = await api.GET('/holds/current', { params: { query }, signal });
   if (result.response.status === 404) return null;
   return unwrap(result);
 }
