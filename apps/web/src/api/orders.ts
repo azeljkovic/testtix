@@ -1,3 +1,5 @@
+import type { OrderTimeframe } from '@testtix/shared';
+
 import { api, API_BASE_URL, csrfHeader } from './client.js';
 import { unwrap } from './errors.js';
 import type { components } from './generated/openapi.js';
@@ -22,9 +24,15 @@ export async function fetchOrder(orderId: string, signal?: AbortSignal): Promise
   return unwrap(await api.GET('/orders/{orderId}', { params: { path: { orderId } }, signal }));
 }
 
-/** `GET /orders?page=…`: your orders, newest first. */
-export async function fetchOrders(page: number, signal?: AbortSignal): Promise<OrderPage> {
-  return unwrap(await api.GET('/orders', { params: { query: { page } }, signal }));
+/**
+ * `GET /orders?when=…&page=…`: your orders for upcoming events (soonest first) or past ones (latest
+ * first).
+ */
+export async function fetchOrders(
+  { when, page }: { when: OrderTimeframe; page: number },
+  signal?: AbortSignal,
+): Promise<OrderPage> {
+  return unwrap(await api.GET('/orders', { params: { query: { when, page } }, signal }));
 }
 
 /**

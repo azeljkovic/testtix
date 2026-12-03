@@ -571,7 +571,7 @@ export interface paths {
         };
         /**
          * List your orders
-         * @description Newest first, every status. Statuses are at the server clock.
+         * @description Every status. Newest first; with `when`, only orders for upcoming events (soonest first) or past ones (latest first). Statuses and `when` are at the server clock.
          */
         get: operations["OrdersController_list"];
         put?: never;
@@ -2074,6 +2074,8 @@ export interface components {
         EventSeating: "SEATED" | "GA" | "MIXED";
         /** @enum {string} */
         EventAvailability: "SALES_NOT_OPEN" | "ON_SALE" | "SOLD_OUT" | "SALES_ENDED";
+        /** @enum {string} */
+        OrderTimeframe: "upcoming" | "past";
         ProblemDetails: {
             /** @description URI that identifies the problem type: `about:blank` or `urn:testtix:problem:<error-code>` */
             type: string;
@@ -4005,6 +4007,8 @@ export interface operations {
                 page?: number;
                 /** @description Items per page, 1–100 */
                 pageSize?: number;
+                /** @description Only orders for events that haven’t ended yet (`upcoming`, soonest event first) or have ended (`past`, latest event first), at the server clock. Without it: every order, newest first. */
+                when?: components["schemas"]["OrderTimeframe"];
             };
             header?: never;
             path?: never;

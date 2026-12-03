@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { customer, logInAs } from '../testing/auth.js';
 import { renderApp } from '../testing/render.js';
 
 describe('app shell', () => {
@@ -47,6 +48,33 @@ describe('app shell', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('shows "My tickets" in the main navigation only when logged in', async () => {
+    renderApp('/');
+    await screen.findByRole('link', { name: 'Log in' });
+
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Events']);
+  });
+
+  it('links "My tickets" to your orders, marked current on order pages too', async () => {
+    logInAs(customer);
+    renderApp('/orders/01970000-0000-7000-8000-000000000c09');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+
+    const myTickets = await within(nav).findByRole('link', { name: 'My tickets' });
+    expect(myTickets).toHaveAttribute('href', '/orders');
+    expect(myTickets).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Events', 'My tickets']);
   });
 
   it('shows a 404 page for unknown routes, with a link back home', async () => {

@@ -40,7 +40,8 @@ export class OrdersController {
   @Get()
   @ApiOperation({
     summary: 'List your orders',
-    description: 'Newest first, every status. Statuses are at the server clock.',
+    description:
+      'Every status. Newest first; with `when`, only orders for upcoming events (soonest first) or past ones (latest first). Statuses and `when` are at the server clock.',
   })
   @ZodResponse({ status: 200, type: OrderPageDto, description: 'One page of your orders.' })
   list(@CurrentUser() user: User, @Query() query: OrderListQueryDto) {

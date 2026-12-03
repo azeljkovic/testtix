@@ -25,8 +25,11 @@ const failedMeetup = orderOf(
   { id: '01970000-0000-7000-8000-000000000c03', status: 'FAILED' },
 );
 
-function rows() {
-  const table = screen.getByRole('table', { name: 'Your orders, newest first' });
+const UPCOMING_TABLE = 'Your orders for upcoming events, soonest first';
+const PAST_TABLE = 'Your orders for past events, latest first';
+
+function rows(name = UPCOMING_TABLE) {
+  const table = screen.getByRole('table', { name });
   return within(table)
     .getAllByRole('row')
     .slice(1)
@@ -41,21 +44,26 @@ describe('your orders', () => {
     expect(router.state.location.search).toBe('?redirectTo=%2Forders');
   });
 
-  it('says so when there are no orders yet', async () => {
+  it('says so when there are no orders for upcoming events', async () => {
     logInAs(customer);
     renderApp('/orders');
 
-    expect(await screen.findByText('You haven’t ordered any tickets yet.')).toBeInTheDocument();
+    expect(await screen.findByText('You have no orders for upcoming events.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/events');
   });
 
-  it('lists the orders, each linking to its order page', async () => {
+  it('lists the orders for upcoming events, each linking to its order page', async () => {
     logInAs(customer);
-    const pages = mockOrderList(() => orderPage([confirmedConcert, failedMeetup]));
+    const requests = mockOrderList(() => orderPage([confirmedConcert, failedMeetup]));
     renderApp('/orders');
-    await screen.findByRole('table', { name: 'Your orders, newest first' });
+    await screen.findByRole('table', { name: UPCOMING_TABLE });
 
-    expect(pages).toEqual([1]);
+    expect(requests).toEqual([{ page: 1, when: 'upcoming' }]);
+    const views = screen.getByRole('navigation', { name: 'Orders' });
+    expect(within(views).getByRole('link', { name: 'Upcoming' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     expect(document.title).toBe('Your orders · TestTix');
     expect(rows()).toEqual([
       [
@@ -84,30 +92,72 @@ describe('your orders', () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
-  it('pages through the orders with ?page', async () => {
+  it('switches to the orders for past events and back', async () => {
     logInAs(customer);
-    const pages = mockOrderList((page) =>
+    const requests = mockOrderList((_, when) =>
+      orderPage(when === 'past' ? [failedMeetup] : [confirmedConcert]),
+    );
+    const { user, router } = renderApp('/orders');
+    await screen.findByRole('table', { name: UPCOMING_TABLE });
+    const views = screen.getByRole('navigation', { name: 'Orders' });
+
+    await user.click(within(views).getByRole('link', { name: 'Past' }));
+
+    await screen.findByRole('table', { name: PAST_TABLE });
+    expect(router.state.location.search).toBe('?when=past');
+    expect(document.title).toBe('Your past orders · TestTix');
+    expect(within(views).getByRole('link', { name: 'Past' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(views).getByRole('link', { name: 'Upcoming' })).not.toHaveAttribute(
+      'aria-current',
+    );
+    expect(rows(PAST_TABLE).map((row) => row[0])).toEqual(['Flaky Tests ClinicLoft 23']);
+    expect(await axe(document.body)).toHaveNoViolations();
+
+    await user.click(within(views).getByRole('link', { name: 'Upcoming' }));
+
+    await screen.findByRole('table', { name: UPCOMING_TABLE });
+    expect(router.state.location.search).toBe('');
+    expect(requests.map(({ when }) => when)).toEqual(['upcoming', 'past', 'upcoming']);
+  });
+
+  it('says so when there are no orders for past events', async () => {
+    logInAs(customer);
+    renderApp('/orders?when=past');
+
+    expect(await screen.findByText('You have no orders for past events.')).toBeInTheDocument();
+  });
+
+  it('pages through the orders with ?page, keeping the view', async () => {
+    logInAs(customer);
+    const requests = mockOrderList((page) =>
       orderPage([failedMeetup], { page, pageSize: 1, total: 2 }),
     );
-    const { user } = renderApp('/orders?page=2');
+    const { user, router } = renderApp('/orders?when=past&page=2');
     await screen.findByRole('table');
-    expect(pages).toEqual([2]);
+    expect(requests).toEqual([{ page: 2, when: 'past' }]);
 
     await user.click(screen.getByRole('link', { name: 'Previous page' }));
 
     await screen.findByRole('link', { name: 'Page 1', current: 'page' });
-    expect(pages).toEqual([2, 1]);
+    expect(router.state.location.search).toBe('?when=past');
+    expect(requests).toEqual([
+      { page: 2, when: 'past' },
+      { page: 1, when: 'past' },
+    ]);
   });
 
   it('offers the first page past the last one', async () => {
     logInAs(customer);
     mockOrderList((page) => orderPage([], { page, total: 3 }));
-    renderApp('/orders?page=9');
+    renderApp('/orders?when=past&page=9');
 
     expect(await screen.findByText('There’s nothing on this page.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the first page' })).toHaveAttribute(
       'href',
-      '/orders',
+      '/orders?when=past',
     );
   });
 

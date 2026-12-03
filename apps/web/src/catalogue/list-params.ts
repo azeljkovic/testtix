@@ -183,6 +183,12 @@ function isSet(value: string | undefined): value is string {
   return value !== undefined && value !== '';
 }
 
+/** The `YYYY-MM-DD` day of `date` in the browser's time zone, as `from` / `to` take it. */
+export function toDay(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** "Dec 1, 2026" for `2026-12-01`; the text as it is if it isn't a real day. */
 function formatDay(day: string): string {
   const date = parseDay(day);

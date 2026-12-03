@@ -9,6 +9,7 @@ import {
   panelFilterCount,
   parseListParams,
   toApiQuery,
+  toDay,
   toSearchParams,
   withoutFilter,
 } from './list-params.js';
@@ -171,5 +172,12 @@ describe('withoutFilter', () => {
     expect(toSearchParams({ ...params, ...withoutFilter('from') }).toString()).toBe(
       'q=echo&category=TALK',
     );
+  });
+});
+
+describe('toDay', () => {
+  it('gives the browser’s calendar day, zero-padded', () => {
+    expect(toDay(new Date(2027, 0, 5, 23, 59))).toBe('2027-01-05');
+    expect(toDay(new Date(2026, 11, 31, 0, 0))).toBe('2026-12-31');
   });
 });

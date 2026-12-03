@@ -2958,7 +2958,7 @@
         ]
       },
       "get": {
-        "description": "Newest first, every status. Statuses are at the server clock.",
+        "description": "Every status. Newest first; with `when`, only orders for upcoming events (soonest first) or past ones (latest first). Statuses and `when` are at the server clock.",
         "operationId": "OrdersController_list",
         "parameters": [
           {
@@ -2983,6 +2983,15 @@
               "maximum": 100,
               "default": 20,
               "type": "integer"
+            }
+          },
+          {
+            "name": "when",
+            "required": false,
+            "in": "query",
+            "description": "Only orders for events that haven’t ended yet (`upcoming`, soonest event first) or have ended (`past`, latest event first), at the server clock. Without it: every order, newest first.",
+            "schema": {
+              "$ref": "#/components/schemas/OrderTimeframe"
             }
           }
         ],
@@ -7936,6 +7945,13 @@
           "ON_SALE",
           "SOLD_OUT",
           "SALES_ENDED"
+        ]
+      },
+      "OrderTimeframe": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "past"
         ]
       },
       "ProblemDetails": {

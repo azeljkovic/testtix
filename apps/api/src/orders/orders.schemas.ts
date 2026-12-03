@@ -1,6 +1,7 @@
 import {
   CreateOrderRequestSchema,
   OrderStatusSchema,
+  OrderTimeframeSchema,
   PageQuerySchema,
   pageSchema,
 } from '@testtix/shared';
@@ -86,7 +87,13 @@ export const OrderPageSchema = pageSchema(OrderSummarySchema).meta({ id: 'OrderP
 export type OrderPage = z.infer<typeof OrderPageSchema>;
 
 export const OrderIdParamSchema = z.object({ orderId: id });
-export const OrderListQuerySchema = PageQuerySchema;
+export const OrderListQuerySchema = PageQuerySchema.extend({
+  when: OrderTimeframeSchema.optional().describe(
+    'Only orders for events that haven’t ended yet (`upcoming`, soonest event first) or have ended (`past`, latest event first), at the server clock. Without it: every order, newest first.',
+  ),
+});
+
+export type OrderListQuery = z.infer<typeof OrderListQuerySchema>;
 
 export class CreateOrderRequestDto extends createZodDto(CreateOrderRequestSchema) {}
 export class OrderDto extends createZodDto(OrderSchema) {}

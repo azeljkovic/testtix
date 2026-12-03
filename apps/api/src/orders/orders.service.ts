@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { CURRENCY, type Page, type PageQuery, pageWindow, toPage } from '@testtix/shared';
+import { CURRENCY, type Page, pageWindow, toPage } from '@testtix/shared';
 
 import { ClockService } from '../clock/clock.service.js';
 import { APP_CONFIG } from '../config/config.module.js';
@@ -13,7 +13,7 @@ import { PaymentProviderError, PaymentsClient } from '../payments/payments.clien
 import { OrderJobs } from './order-jobs.js';
 import { startProcessing } from './order-transitions.js';
 import { effectiveStatus, listOrderSummaries, loadOrder } from './order-views.js';
-import type { Order, OrderSummary } from './orders.schemas.js';
+import type { Order, OrderListQuery, OrderSummary } from './orders.schemas.js';
 
 type Db = Prisma.TransactionClient;
 
@@ -86,9 +86,15 @@ export class OrdersService {
   }
 
   /** The user's orders, newest first. */
-  async list(userId: string, query: PageQuery): Promise<Page<OrderSummary>> {
+  async list(userId: string, query: OrderListQuery): Promise<Page<OrderSummary>> {
     const now = await this.clock.now();
-    const { items, total } = await listOrderSummaries(this.prisma, userId, pageWindow(query), now);
+    const { items, total } = await listOrderSummaries(
+      this.prisma,
+      userId,
+      query.when,
+      pageWindow(query),
+      now,
+    );
     return toPage(items, total, query);
   }
 

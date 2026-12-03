@@ -39,3 +39,17 @@ export const CreateOrderRequestSchema = z.strictObject({
 });
 
 export type CreateOrderRequest = z.infer<typeof CreateOrderRequestSchema>;
+
+/**
+ * Which orders `GET /orders?when=…` lists, by the event's end at the server clock (U6):
+ *
+ * - `upcoming`: the event hasn't ended yet (one that is happening now counts). Soonest event first.
+ * - `past`: the event has ended. Most recent event first.
+ *
+ * Without `when` the list has every order, newest order first.
+ */
+export const ORDER_TIMEFRAMES = ['upcoming', 'past'] as const;
+
+export const OrderTimeframeSchema = z.enum(ORDER_TIMEFRAMES).meta({ id: 'OrderTimeframe' });
+
+export type OrderTimeframe = z.infer<typeof OrderTimeframeSchema>;

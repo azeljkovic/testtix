@@ -1,14 +1,15 @@
 import { queryOptions } from '@tanstack/react-query';
+import type { OrderTimeframe } from '@testtix/shared';
 
 import { fetchOrder, fetchOrders } from '../api/orders.js';
 
 /** Query options for your orders (`GET /orders`, `GET /orders/{orderId}`). */
 export const orderQueries = {
   all: ['orders'] as const,
-  list: (page: number) =>
+  list: (when: OrderTimeframe, page: number) =>
     queryOptions({
-      queryKey: ['orders', 'list', page],
-      queryFn: ({ signal }) => fetchOrders(page, signal),
+      queryKey: ['orders', 'list', when, page],
+      queryFn: ({ signal }) => fetchOrders({ when, page }, signal),
       // Statuses change in the background (payments, expiry).
       staleTime: 0,
     }),

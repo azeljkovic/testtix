@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@testtix/shared';
+import type { OrderStatus, OrderTimeframe } from '@testtix/shared';
 
 import type { Prisma } from '../generated/prisma/client.js';
 import type { Order, OrderSummary } from './orders.schemas.js';
@@ -83,21 +83,40 @@ function toSummary(row: SummaryRow, now: Date): OrderSummary {
   };
 }
 
-/** One page of a user's orders, newest first (`id` breaks ties). */
+/**
+ * How each list of `GET /orders` is sorted; the order's `createdAt` and `id` break ties, so every
+ * page is stable.
+ */
+const LIST_ORDER = {
+  all: [{ createdAt: 'desc' }, { id: 'desc' }],
+  upcoming: [{ event: { startsAt: 'asc' } }, { createdAt: 'desc' }, { id: 'desc' }],
+  past: [{ event: { startsAt: 'desc' } }, { createdAt: 'desc' }, { id: 'desc' }],
+} as const satisfies Record<OrderTimeframe | 'all', Prisma.OrderOrderByWithRelationInput[]>;
+
+/**
+ * One page of a user's orders at `now`: all of them, newest first; or only those whose event hasn't
+ * ended (`upcoming`, soonest event first) or has (`past`, latest event first).
+ */
 export async function listOrderSummaries(
   db: Db,
   userId: string,
+  when: OrderTimeframe | undefined,
   window: { skip: number; take: number },
   now: Date,
 ): Promise<{ items: OrderSummary[]; total: number }> {
+  const where: Prisma.OrderWhereInput = {
+    userId,
+    ...(when === 'upcoming' && { event: { endsAt: { gt: now } } }),
+    ...(when === 'past' && { event: { endsAt: { lte: now } } }),
+  };
   const [rows, total] = await Promise.all([
     db.order.findMany({
-      where: { userId },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      where,
+      orderBy: [...LIST_ORDER[when ?? 'all']],
       ...window,
       select: summarySelect,
     }),
-    db.order.count({ where: { userId } }),
+    db.order.count({ where }),
   ]);
   return { items: rows.map((row) => toSummary(row, now)), total };
 }
