@@ -20,13 +20,17 @@ export interface Selection {
 
 export const EMPTY_SELECTION: Selection = { seats: [], ga: {} };
 
-/** How a seat is shown: its status on the map, or `SELECTED` when the visitor picked it. */
-export type SeatState = SeatStatus | 'SELECTED';
+/**
+ * How a seat is shown: its status on the map, `SELECTED` when the visitor picked it, or
+ * `HELD_BY_YOU` when the map says it is held and it is in the visitor's own hold.
+ */
+export type SeatState = SeatStatus | 'SELECTED' | 'HELD_BY_YOU';
 
 /** Seat states in legend order. */
 export const SEAT_STATES: readonly SeatState[] = [
   'AVAILABLE',
   'SELECTED',
+  'HELD_BY_YOU',
   'HELD',
   'SOLD',
   'NOT_ON_SALE',
@@ -36,13 +40,22 @@ export const SEAT_STATES: readonly SeatState[] = [
 export const SEAT_STATE_LABELS: Record<SeatState, string> = {
   AVAILABLE: 'available',
   SELECTED: 'selected',
+  // Starts like `held`, so a locator for a held seat's name still finds it.
+  HELD_BY_YOU: 'held by you',
   HELD: 'held',
   SOLD: 'sold',
   NOT_ON_SALE: 'not on sale',
 };
 
-export function seatState(seat: SeatMapSeat, selected: boolean): SeatState {
-  return selected && seat.status === 'AVAILABLE' ? 'SELECTED' : seat.status;
+export function seatState(seat: SeatMapSeat, selected: boolean, heldByYou = false): SeatState {
+  if (selected && seat.status === 'AVAILABLE') return 'SELECTED';
+  if (heldByYou && seat.status === 'HELD') return 'HELD_BY_YOU';
+  return seat.status;
+}
+
+/** The IDs of the seats in `hold` (GA places have none). */
+export function heldSeatIds(hold: { items: readonly { seat: { id: string } | null }[] } | null) {
+  return new Set(hold?.items.flatMap(({ seat }) => (seat === null ? [] : [seat.id])) ?? []);
 }
 
 /** Where a seat is, e.g. "Stalls, row B, seat 12". */

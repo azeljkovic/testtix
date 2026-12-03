@@ -1,5 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { axe } from '../testing/axe.js';
 import { concert, meetup } from '../testing/catalogue-fixtures.js';
@@ -391,6 +391,63 @@ describe('mixed events', () => {
     // The limit is reached, so another seat isn't added.
     await user.click(within(grid).getByRole('gridcell', { name: /^Mezzanine, row A, seat 3,/ }));
     expect(announcement()).toBe('You can hold at most 6 tickets at a time.');
+  });
+});
+
+describe('small screens', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the count, total and hold action in the bar, with the details behind a toggle', async () => {
+    const { user } = renderApp(CONCERT_SEATS);
+    const summary = await screen.findByRole('region', { name: 'Your selection' });
+    const toggle = within(summary).getByRole('button', { name: 'Selection details' });
+    const details = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(details).toHaveClass('hidden', 'lg:flex');
+    expect(summary).toHaveTextContent('0 tickets · $0.00');
+    // The page keeps room for the bar (jsdom has no layout, so it measures 0 px).
+    expect(document.documentElement.style.getPropertyValue('--sticky-bar-height')).toBe('0px');
+
+    await user.click(stallsSeat('B', 2));
+    expect(summary).toHaveTextContent('1 ticket · $89.00');
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(details).not.toHaveClass('hidden');
+    expect(details).toContainElement(screen.getByRole('list', { name: 'Chosen tickets' }));
+  });
+
+  it('shows a scroll hint and edge fades on a grid wider than the screen', async () => {
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(600);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    renderApp(CONCERT_SEATS);
+    const grid = await stalls();
+    const section = within(screen.getByRole('region', { name: 'Stalls' }));
+    const box = grid.parentElement;
+    if (box === null) throw new Error('The grid has no scroll box');
+    const fades = () =>
+      [...(box.parentElement?.querySelectorAll('[data-scroll-fade]') ?? [])].map(
+        (fade) => (fade as HTMLElement).dataset.scrollFade,
+      );
+
+    expect(section.getByText('Scroll for more seats →')).toBeInTheDocument();
+    expect(fades()).toEqual(['end']);
+
+    Object.defineProperty(box, 'scrollLeft', { configurable: true, value: 150 });
+    fireEvent.scroll(box);
+    expect(fades()).toEqual(['start', 'end']);
+
+    Object.defineProperty(box, 'scrollLeft', { configurable: true, value: 300 });
+    fireEvent.scroll(box);
+    expect(fades()).toEqual(['start']);
+  });
+
+  it('shows no scroll hint when the seats fit', async () => {
+    renderApp(CONCERT_SEATS);
+    await stalls();
+    expect(screen.queryByText('Scroll for more seats →')).not.toBeInTheDocument();
   });
 });
 

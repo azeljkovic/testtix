@@ -39,6 +39,16 @@
     color-scheme: dark;
   }
 
+  /*
+   * A bar fixed to the bottom of small screens (the seat page's selection) sets its height here
+   * (src/ui/sticky-bar.ts), so the browser never scrolls a focused element under it.
+   */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: var(--sticky-bar-height, 0px);
+    }
+  }
+
   /* One visible focus style for every focusable element, including React Aria components. */
   :focus-visible,
   [data-focus-visible] {
