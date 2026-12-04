@@ -201,7 +201,7 @@ It is shared, so it differs from a local instance in a few ways:
 | `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                                                                                                                | —                                                             |
 | `Cross-Origin-Opener-Policy` | `same-origin`                                                                                                                                                                 | —                                                             |
 
-The web app's policy allows nothing but its own origin: no inline scripts or styles, no third-party hosts, no framing. A CSP violation in the browser console of the containerised app is a bug (unless a browser extension caused it). Caddy sends no `Server` header. The [payment page](#payment-page) has its own policy (`form-action` allows the shop it returns to). On the [hosted demo](#hosted-demo), every host also sends `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`).
+The web app's policy allows nothing but its own origin: no inline scripts or styles, no third-party hosts, no framing. A CSP violation in the browser console of the containerised app is a bug (unless a browser extension caused it). Caddy sends no `Server` header. The [payment page](#payment-page) has its own policy (its own script and stylesheet only; `form-action` allows the shop it returns to). On the [hosted demo](#hosted-demo), every host also sends `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`).
 
 ## Request IDs
 
@@ -616,15 +616,17 @@ Sessions live **in memory**: restarting the container forgets them, along with w
 
 ### Payment page
 
-`GET /pay/{id}` shows the amount, the description and a card form (card number, expiry `MM/YY`, security code, name on card), plus a "Cancel and return to the shop" link and a **Test cards** disclosure that lists the cards below. It needs no JavaScript.
+`GET /pay/{id}` shows the amount, the description and a card form (card number, expiry `MM/YY`, security code, name on card), plus a "Cancel and return to the shop" link and a **Test cards** disclosure that lists the cards below. It works without JavaScript.
 
-- A submission with problems answers **400** and shows the form again: an error summary (`role="alert"`, focused on load, each problem a link to its field) and the message next to each field (`aria-invalid="true"`). Everything typed is kept except the security code. The title starts with `Error:`. Messages: `Enter the card number`, `Enter a card number of 12 to 19 digits`, `Enter a valid card number` (fails the Luhn check), `This is not a test card. Use one of the test cards listed on this page`, `Enter the expiry date`, `Enter the expiry date as MM/YY, for example 08/29`, `The card has expired` (before the current month, UTC), `Enter the security code`, `Enter the 3 or 4 digit security code`, `Enter the name on the card`.
+- **Typing.** The fields take at most 19 characters for the card number (16 digits in groups of four), 5 for the expiry (`MM/YY`) and 3 for the security code (`maxlength`). A small script (`/assets/pay.js`) formats them as you type: the card number keeps only digits, at most 16, with a space after every four; the expiry keeps only digits and adds the `/` once the month has two digits, so typing goes straight on to the year (a first digit of 2–9, or `1/`, gets a leading zero: `4` becomes `04/`), and Backspace can delete past the slash; the security code keeps only digits, at most 3. Editing in the middle keeps the caret after the same digit. Without the script, or for a direct `POST`, the server checks the same rules.
+
+- A submission with problems answers **400** and shows the form again: an error summary (`role="alert"`, focused on load, each problem a link to its field) and the message next to each field (`aria-invalid="true"`). Everything typed is kept except the security code. The title starts with `Error:`. Messages: `Enter the card number`, `Enter a card number of 16 digits`, `Enter a valid card number` (fails the Luhn check), `This is not a test card. Use one of the test cards listed on this page`, `Enter the expiry date`, `Enter the expiry date as MM/YY, for example 08/29`, `The card has expired` (before the current month, UTC), `Enter the security code`, `Enter the 3-digit security code`, `Enter the name on the card`.
 - A valid test card completes the payment **once** and answers **303** to `returnUrl` with `session_id=<id>` added to its query, for success and failure alike: the shop learns the result from the webhook, not from the redirect.
 - After that, the page shows "Payment complete" or "Payment failed" (200), and submitting again answers **409** with the same page. An expired session shows "This payment link has expired" with **410**, also on submit. An unknown session is a **404** "Payment not found" page.
 
 ### Test cards
 
-Any expiry date in the future, any 3- or 4-digit security code and any name work.
+Any expiry date in the future, any 3-digit security code and any name work.
 
 | Card number           | Result                                                                 |
 | --------------------- | ---------------------------------------------------------------------- |
