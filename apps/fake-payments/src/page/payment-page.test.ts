@@ -9,6 +9,7 @@ import {
   getSession,
   submitCard,
 } from '../testing/test-app.js';
+import { PAY_JS } from './card-inputs.js';
 
 // The "no webhook" card: completes a payment without any network call.
 const NO_WEBHOOK_CARD = '4000 0000 0000 0077';
@@ -30,23 +31,26 @@ describe('payment page', () => {
     expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.headers['content-security-policy']).toBe(
-      "default-src 'none'; style-src 'self'; form-action 'self' http://shop.test; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'none'; script-src 'self'; style-src 'self'; form-action 'self' http://shop.test; frame-ancestors 'none'; base-uri 'none'",
     );
     const page = response.body;
     expect(page).toContain('<html lang="en">');
     expect(page).toContain('<title>Pay $90.00 – TestTix Pay</title>');
+    expect(page).toContain('<script src="/assets/pay.js" defer></script>');
     expect(page).toContain('<h1>Pay $90.00</h1>');
     expect(page).toContain('Tickets &lt;for&gt; &quot;you&quot;');
     expect(page).toContain(`<form method="post" action="/pay/${session.id}" novalidate>`);
-    for (const [id, label, autocomplete] of [
-      ['cardNumber', 'Card number', 'cc-number'],
-      ['expiry', 'Expiry date', 'cc-exp'],
-      ['cvc', 'Security code', 'cc-csc'],
-      ['name', 'Name on card', 'cc-name'],
+    for (const [id, label, autocomplete, maxlength] of [
+      ['cardNumber', 'Card number', 'cc-number', '19'],
+      ['expiry', 'Expiry date', 'cc-exp', '5'],
+      ['cvc', 'Security code', 'cc-csc', '3'],
+      ['name', 'Name on card', 'cc-name', '100'],
     ]) {
       expect(page).toContain(`<label for="${id}">${label}</label>`);
       expect(page).toMatch(
-        new RegExp(`<input id="${id}" name="${id}"[^>]*autocomplete="${autocomplete}"`),
+        new RegExp(
+          `<input id="${id}" name="${id}"[^>]*autocomplete="${autocomplete}"[^>]*maxlength="${maxlength}"`,
+        ),
       );
     }
     expect(page).toContain('<button type="submit">Pay $90.00</button>');
@@ -57,11 +61,16 @@ describe('payment page', () => {
     expect(page).not.toContain('error-summary');
   });
 
-  it('serves its stylesheet', async () => {
-    const response = await app.inject({ method: 'GET', url: '/assets/pay.css' });
-    expect(response.statusCode).toBe(200);
-    expect(response.headers['content-type']).toBe('text/css; charset=utf-8');
-    expect(response.body).toContain('.error-summary');
+  it('serves its stylesheet and script', async () => {
+    const css = await app.inject({ method: 'GET', url: '/assets/pay.css' });
+    expect(css.statusCode).toBe(200);
+    expect(css.headers['content-type']).toBe('text/css; charset=utf-8');
+    expect(css.body).toContain('.error-summary');
+
+    const script = await app.inject({ method: 'GET', url: '/assets/pay.js' });
+    expect(script.statusCode).toBe(200);
+    expect(script.headers['content-type']).toBe('text/javascript; charset=utf-8');
+    expect(script.body).toBe(PAY_JS);
   });
 
   it('answers 404 with a page for an unknown session', async () => {

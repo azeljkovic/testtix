@@ -70,6 +70,9 @@ describe('validateCardForm', () => {
   it.each([
     ['', CARD_MESSAGES.cardNumberRequired],
     ['4242 4242', CARD_MESSAGES.cardNumberFormat],
+    ['4242 4242 4242 424', CARD_MESSAGES.cardNumberFormat],
+    ['4242 4242 4242 4242 4', CARD_MESSAGES.cardNumberFormat],
+    ['79927398713', CARD_MESSAGES.cardNumberFormat],
     ['4242 4242 4242 424x', CARD_MESSAGES.cardNumberFormat],
     ['4242 4242 4242 4241', CARD_MESSAGES.cardNumberInvalid],
     ['5555 5555 5555 4444', CARD_MESSAGES.notATestCard],
@@ -96,13 +99,9 @@ describe('validateCardForm', () => {
     ['', CARD_MESSAGES.cvcRequired],
     ['12', CARD_MESSAGES.cvcFormat],
     ['12a', CARD_MESSAGES.cvcFormat],
-    ['12345', CARD_MESSAGES.cvcFormat],
+    ['1234', CARD_MESSAGES.cvcFormat],
   ])('security code %j → %s', (cvc, message) => {
     expect(errorsFor({ cvc })).toEqual({ cvc: message });
-  });
-
-  it('accepts a 4-digit security code', () => {
-    expect(errorsFor({ cvc: '1234' })).toEqual({});
   });
 
   it('requires a name of at most 100 characters', () => {

@@ -151,6 +151,7 @@ echo ok
 
 step "Provider serves only its payment page"
 expect_status 200 "${PAY_URL}/assets/pay.css"
+expect_status 200 "${PAY_URL}/assets/pay.js"
 expect_status 404 "${PAY_URL}/sessions"
 expect_status 404 "${PAY_URL}/health"
 echo ok

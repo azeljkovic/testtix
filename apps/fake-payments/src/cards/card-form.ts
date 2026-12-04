@@ -13,14 +13,14 @@ export type CardFormResult =
 
 export const CARD_MESSAGES = {
   cardNumberRequired: 'Enter the card number',
-  cardNumberFormat: 'Enter a card number of 12 to 19 digits',
+  cardNumberFormat: 'Enter a card number of 16 digits',
   cardNumberInvalid: 'Enter a valid card number',
   notATestCard: 'This is not a test card. Use one of the test cards listed on this page',
   expiryRequired: 'Enter the expiry date',
   expiryFormat: 'Enter the expiry date as MM/YY, for example 08/29',
   expired: 'The card has expired',
   cvcRequired: 'Enter the security code',
-  cvcFormat: 'Enter the 3 or 4 digit security code',
+  cvcFormat: 'Enter the 3-digit security code',
   nameRequired: 'Enter the name on the card',
   nameTooLong: 'The name on the card must be 100 characters or fewer',
 } as const;
@@ -48,7 +48,7 @@ export function validateCardForm(values: CardFormValues, now: Date): CardFormRes
   const digits = values.cardNumber.replace(/[\s-]/g, '');
   let card: TestCard | undefined;
   if (digits === '') errors.cardNumber = CARD_MESSAGES.cardNumberRequired;
-  else if (!/^\d{12,19}$/.test(digits)) errors.cardNumber = CARD_MESSAGES.cardNumberFormat;
+  else if (!/^\d{16}$/.test(digits)) errors.cardNumber = CARD_MESSAGES.cardNumberFormat;
   else if (!passesLuhn(digits)) errors.cardNumber = CARD_MESSAGES.cardNumberInvalid;
   else {
     card = findTestCard(digits);
@@ -67,7 +67,7 @@ export function validateCardForm(values: CardFormValues, now: Date): CardFormRes
   }
 
   if (values.cvc === '') errors.cvc = CARD_MESSAGES.cvcRequired;
-  else if (!/^\d{3,4}$/.test(values.cvc)) errors.cvc = CARD_MESSAGES.cvcFormat;
+  else if (!/^\d{3}$/.test(values.cvc)) errors.cvc = CARD_MESSAGES.cvcFormat;
 
   if (values.name === '') errors.name = CARD_MESSAGES.nameRequired;
   else if (values.name.length > 100) errors.name = CARD_MESSAGES.nameTooLong;

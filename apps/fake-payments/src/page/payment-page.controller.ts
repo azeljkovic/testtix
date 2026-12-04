@@ -17,12 +17,13 @@ import {
   PaymentSessionsService,
   type SessionRecord,
 } from '../sessions/payment-sessions.service.js';
+import { PAY_JS } from './card-inputs.js';
 import { PAY_CSS } from './styles.js';
 import { renderClosedSession, renderNotFound, renderPaymentForm } from './views.js';
 
 /**
- * The hosted payment page the customer is redirected to. Plain server-rendered HTML forms, no
- * JavaScript. Expected outcomes (bad input, unknown or finished session) are pages with the
+ * The hosted payment page the customer is redirected to. Plain server-rendered HTML forms that work
+ * without JavaScript; a small script only formats the card fields as they are typed. Expected outcomes (bad input, unknown or finished session) are pages with the
  * matching status, never JSON errors.
  */
 @Controller()
@@ -94,6 +95,13 @@ export class PaymentPageController {
     return PAY_CSS;
   }
 
+  @Get('assets/pay.js')
+  @Header('Content-Type', 'text/javascript; charset=utf-8')
+  @Header('Cache-Control', 'public, max-age=3600')
+  script(): string {
+    return PAY_JS;
+  }
+
   /** A second submission (double click, back button) or a submission after expiry. */
   private async sendClosed(reply: FastifyReply, session: SessionRecord, returnUrl: string) {
     const status = session.status === 'EXPIRED' ? HttpStatus.GONE : HttpStatus.CONFLICT;
@@ -115,7 +123,7 @@ async function sendPage(
     .headers({
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': `default-src 'none'; style-src 'self'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`,
+      'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`,
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
     })

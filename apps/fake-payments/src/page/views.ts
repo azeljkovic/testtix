@@ -21,6 +21,7 @@ function layout(title: string, main: SafeHtml): string {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title} – TestTix Pay</title>
     <link rel="stylesheet" href="/assets/pay.css" />
+    <script src="/assets/pay.js" defer></script>
   </head>
   <body>
     <header class="brand">
@@ -126,7 +127,8 @@ export function renderPaymentForm(view: PaymentFormView): string {
     hint: 'The long number on the front of the card',
     autocomplete: 'cc-number',
     inputmode: 'numeric',
-    maxlength: 23,
+    // 16 digits in groups of four.
+    maxlength: 19,
     value: values.cardNumber,
     error: errors.cardNumber,
   });
@@ -135,7 +137,8 @@ export function renderPaymentForm(view: PaymentFormView): string {
     label: 'Expiry date',
     hint: 'MM/YY',
     autocomplete: 'cc-exp',
-    maxlength: 7,
+    inputmode: 'numeric',
+    maxlength: 5,
     value: values.expiry,
     error: errors.expiry,
   });
@@ -143,10 +146,10 @@ export function renderPaymentForm(view: PaymentFormView): string {
   const cvc = field({
     name: 'cvc',
     label: 'Security code',
-    hint: '3 or 4 digits',
+    hint: '3 digits',
     autocomplete: 'cc-csc',
     inputmode: 'numeric',
-    maxlength: 4,
+    maxlength: 3,
     value: '',
     error: errors.cvc,
   });
