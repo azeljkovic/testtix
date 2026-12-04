@@ -299,6 +299,10 @@ services:
       GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
       GF_NEWS_NEWS_FEED_ENABLED: 'false'
+      # Use only the plugins built into the pinned image. Otherwise Grafana downloads newer versions
+      # of its bundled plugins at startup and swaps them in while it is already serving, so a
+      # data source can answer "plugin not registered" (404) for a moment.
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
     volumes:
       - ./docker/observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./docker/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
