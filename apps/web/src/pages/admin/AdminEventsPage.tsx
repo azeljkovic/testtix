@@ -15,6 +15,7 @@ import { formatEventDateTime } from '../../catalogue/format.js';
 import { Pagination } from '../../catalogue/Pagination.js';
 import { errorMessage } from '../../forms/form-errors.js';
 import { PageTitle } from '../../layout/PageTitle.js';
+import { Select } from '../../ui/Select.js';
 import type { AdminEventSummary } from '../../api/admin.js';
 
 /** `?status=DRAFT&page=2`; values the API wouldn't accept are ignored. */
@@ -52,14 +53,15 @@ export function AdminEventsPage() {
         <label htmlFor={statusId} className="font-medium text-neutral-900">
           Status
         </label>
-        <select
+        <Select
           id={statusId}
           value={params.status ?? ''}
           onChange={(event) => {
             const status = EventStatusSchema.safeParse(event.target.value).data;
             setSearchParams(new URLSearchParams(toSearch({ status, page: 1 })));
           }}
-          className="w-56 border border-neutral-900 bg-white px-3 py-2 text-neutral-900"
+          containerClassName="w-56"
+          className="border border-neutral-900 bg-white px-3 py-2 text-neutral-900"
         >
           <option value="">All statuses</option>
           {EVENT_STATUSES.map((status) => (
@@ -67,7 +69,7 @@ export function AdminEventsPage() {
               {STATUS_LABELS[status]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <section aria-labelledby="admin-events-heading" className="mt-8">

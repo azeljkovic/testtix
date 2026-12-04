@@ -18,6 +18,7 @@ import {
 } from './list-params.js';
 import { catalogueQueries } from './queries.js';
 import { SearchBox } from './SearchBox.js';
+import { Select } from '../ui/Select.js';
 import { buttonClass, PANEL_CLASS } from '../ui/styles.js';
 
 const SORT_OPTIONS = [
@@ -196,7 +197,7 @@ function SelectField({ label, value, onChange, children }: SelectFieldProps) {
       <label htmlFor={id} className="font-medium text-neutral-900">
         {label}
       </label>
-      <select
+      <Select
         id={id}
         value={value}
         onChange={(event) => {
@@ -205,7 +206,7 @@ function SelectField({ label, value, onChange, children }: SelectFieldProps) {
         className={FIELD_CLASS}
       >
         {children}
-      </select>
+      </Select>
     </div>
   );
 }

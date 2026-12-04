@@ -1,6 +1,8 @@
 import { type ReactNode, useId } from 'react';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 
+import { Select } from '../ui/Select.js';
+
 // Native `<select>`, `<input type="datetime-local">` and checkboxes bound to React Hook Form, for
 // the admin forms. Native controls (as in the catalogue filters, C2.3) behave the same in jsdom and
 // browsers and are what testers expect to drive. Labels, help text and errors are linked by ID.
@@ -43,7 +45,7 @@ export function SelectField<Values extends FieldValues, Transformed = Values>({
           <label htmlFor={id} className={LABEL_CLASS}>
             {label}
           </label>
-          <select
+          <Select
             id={id}
             ref={field.ref}
             name={field.name}
@@ -59,7 +61,7 @@ export function SelectField<Values extends FieldValues, Transformed = Values>({
             className={CONTROL_CLASS}
           >
             {children}
-          </select>
+          </Select>
           {description !== undefined && (
             <p id={`${id}-description`} className={DESCRIPTION_CLASS}>
               {description}
