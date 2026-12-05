@@ -4,6 +4,7 @@ import { AdminLayout } from '../admin/AdminLayout.js';
 
 import { RequireAuth } from '../auth/RequireAuth.js';
 import { RootLayout } from '../layout/RootLayout.js';
+import { AboutPage } from '../pages/AboutPage.js';
 import { AccountPage } from '../pages/AccountPage.js';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage.js';
 import { AdminEventPage } from '../pages/admin/AdminEventPage.js';
@@ -39,6 +40,7 @@ export const routes: RouteObject[] = [
           { path: 'events', element: <EventsPage /> },
           { path: 'events/:slug', element: <EventDetailPage /> },
           { path: 'events/:slug/seats', element: <ChooseSeatsPage /> },
+          { path: 'about', element: <AboutPage /> },
           { path: 'login', element: <LoginPage /> },
           { path: 'register', element: <RegisterPage /> },
           // The API's verification emails link here (`VERIFY_EMAIL_PATH` in apps/api).
