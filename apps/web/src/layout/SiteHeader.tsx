@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/events', label: 'Events', loggedInOnly: false },
   // Order pages (`/orders/:id`) count as "My tickets" too: NavLink matches the path's start.
   { to: '/orders', label: 'My tickets', loggedInOnly: true },
+  { to: '/about', label: 'About', loggedInOnly: false },
 ] as const;
 
 export function SiteHeader() {

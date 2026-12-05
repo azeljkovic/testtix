@@ -59,7 +59,7 @@ describe('app shell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Events']);
+    ).toEqual(['Events', 'About']);
   });
 
   it('links "My tickets" to your orders, marked current on order pages too', async () => {
@@ -74,7 +74,7 @@ describe('app shell', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Events', 'My tickets']);
+    ).toEqual(['Events', 'My tickets', 'About']);
   });
 
   it('shows a 404 page for unknown routes, with a link back home', async () => {
