@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.1.0](https://github.com/azeljkovic/testtix/compare/v1.0.0...v1.1.0) (2026-12-05)
+
+
+### Features
+
+* **fake-payments:** format card fields as they are typed ([0b11869](https://github.com/azeljkovic/testtix/commit/0b11869a10151c89ca123f8d2232d4e4a432a3c4))
+* **fake-payments:** format card fields as they are typed ([2dd55aa](https://github.com/azeljkovic/testtix/commit/2dd55aa94da047f4453f878f9437cd358e28d210))
+* **web,api:** admin overview of upcoming events and their tickets (U7) ([e18b54a](https://github.com/azeljkovic/testtix/commit/e18b54abd8e20603b0aa492d22c16669207b840d))
+* **web,api:** admin overview of upcoming events and their tickets (U7) ([980a272](https://github.com/azeljkovic/testtix/commit/980a2722722647f8ef5f19221bdbffbf9b2fa13c))
+* **web,api:** My tickets nav, upcoming/past orders and the departure-board home page (U6) ([01f19a6](https://github.com/azeljkovic/testtix/commit/01f19a6fec3c8fe5a2238c93064bc9d9dbfb9635))
+* **web,api:** My tickets nav, upcoming/past orders and the departure-board home page (U6) ([6be0d13](https://github.com/azeljkovic/testtix/commit/6be0d138d6b6f7756942dc82f63b658fe4b4182f))
+* **web:** filter disclosure and active-filter chips on the event list (U3) ([c307a12](https://github.com/azeljkovic/testtix/commit/c307a12dbd64505db799248266d6ebf3e1d2fbae))
+* **web:** filter disclosure and active-filter chips on the event list (U3) ([bad4d63](https://github.com/azeljkovic/testtix/commit/bad4d63fd5402b58c6a376854d9a3e72967b1a4b))
+* **web:** header hold indicator with a 2-minute warning (U2) ([e8e6b97](https://github.com/azeljkovic/testtix/commit/e8e6b9744d30d194e727f239d4539c98ca9ed257))
+* **web:** header hold indicator with a 2-minute warning (U2) ([3e4d1ab](https://github.com/azeljkovic/testtix/commit/3e4d1ab3a21ad66e6f06b5521df2acb03944bc4b))
+* **web:** purchase steps, event start countdown and ticket cards with QR codes (U5) ([51e6fbf](https://github.com/azeljkovic/testtix/commit/51e6fbfddc604bbaf911c45e391d29a148707427))
+* **web:** purchase steps, event start countdown and ticket cards with QR codes (U5) ([6e195a4](https://github.com/azeljkovic/testtix/commit/6e195a45319d1b58aac4b3a22c4ebae82994de55))
+* **web:** shared UI primitives in the departure-board style (U1) ([1edad55](https://github.com/azeljkovic/testtix/commit/1edad55f3f6857cb7a929f7c955edea97a416707))
+* **web:** shared UI primitives in the departure-board style (U1) ([071ed6a](https://github.com/azeljkovic/testtix/commit/071ed6a2e8fd32ec07beb6030dee54cb5a1ac909))
+* **web:** split-flap dark theme with black bars and signal yellow (U8) ([d16be89](https://github.com/azeljkovic/testtix/commit/d16be89739ab70a40dc4075d3900d3f6d276bf3d))
+* **web:** split-flap dark theme with black bars and signal yellow (U8) ([27e00b6](https://github.com/azeljkovic/testtix/commit/27e00b67001810067343ae20eaf6d6af55c241dd))
+* **web:** sticky selection bar, scroll cue and "held by you" seats (U4) ([167611a](https://github.com/azeljkovic/testtix/commit/167611a5ef9a0b2dcb76eb3668af264bc44de218))
+* **web:** sticky selection bar, scroll cue and "held by you" seats (U4) ([1392777](https://github.com/azeljkovic/testtix/commit/13927773dccc941203999d36674584d269012fe4))
+
+
+### Bug Fixes
+
+* **observability:** keep Grafana on the plugins of its pinned image ([a98e6e2](https://github.com/azeljkovic/testtix/commit/a98e6e262c1e751fbb7f101fd5b2999e955c4a2d))
+* **observability:** keep Grafana on the plugins of its pinned image ([781e090](https://github.com/azeljkovic/testtix/commit/781e090df0aec8349566e43062c0d6f0fe248ec7))
+* **web:** draw select chevrons inside the padding ([1cecabc](https://github.com/azeljkovic/testtix/commit/1cecabc5257274ad165c943e12029e847e95110b))
+* **web:** draw select chevrons inside the padding ([1c83ece](https://github.com/azeljkovic/testtix/commit/1c83ece3e4ca0a3fe0cf0a13be7425a657da9098))
+* **web:** keep light islands light in the production build (U8) ([c29c479](https://github.com/azeljkovic/testtix/commit/c29c479a9ae63edcadcae70e23e33ba8bf15adf9))
+* **web:** keep light islands light in the production build (U8) ([56ca3a2](https://github.com/azeljkovic/testtix/commit/56ca3a290e0fe27f7218fae242f9be72eba12361))
+
 ## [1.0.0](https://github.com/azeljkovic/testtix/compare/v0.1.0...v1.0.0) (2026-12-03)
 
 
