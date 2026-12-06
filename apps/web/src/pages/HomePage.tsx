@@ -85,19 +85,21 @@ function HeroSearch() {
         const search = toSearchParams({ ...DEFAULT_LIST_PARAMS, q }).toString();
         void navigate(search === '' ? '/events' : `/events?${search}`);
       }}
-      className="flex flex-col gap-2"
+      className="@container flex flex-col gap-2"
     >
       <label htmlFor={inputId} className={PANEL_LABEL_CLASS}>
         Search events
       </label>
-      <div className="flex border-2 border-neutral-900 bg-white">
+      {/* Side by side only where the input still shows its whole placeholder; else the button goes below. */}
+      <div className="flex flex-col border-2 border-neutral-900 bg-white @[19rem]:flex-row">
         <input
           id={inputId}
           name="q"
           type="search"
           maxLength={CATALOGUE_SEARCH_MAX_LENGTH}
           placeholder="Title or performer"
-          className="min-w-0 flex-1 bg-white px-4 py-3 font-mono text-neutral-900 placeholder:text-neutral-600"
+          // No clear (×) button: Chrome and Safari keep room for it even when empty, cutting the placeholder.
+          className="min-w-0 flex-1 bg-white px-3 py-3 font-mono text-neutral-900 placeholder:text-neutral-600 [&::-webkit-search-cancel-button]:appearance-none"
         />
         <button type="submit" className={buttonClass('primary', 'md')}>
           Search
