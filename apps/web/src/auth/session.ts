@@ -11,6 +11,8 @@ import {
 } from '../api/auth.js';
 
 export const SESSION_QUERY_KEY = ['auth', 'session'] as const;
+/** Prefix of the account queries (`accountQueries` in `src/account/queries.ts`). */
+export const ACCOUNT_QUERY_KEY = ['account'] as const;
 
 /** The session query shared across the app: `null` when nobody is logged in. */
 export const sessionQuery = queryOptions({
@@ -61,8 +63,12 @@ export function useResendVerificationEmail() {
   return useMutation({ mutationFn: resendVerificationEmail });
 }
 
-/** Re-reads the session, e.g. after the email address was verified. */
+/** Re-reads the session and the account, e.g. after the email address was verified. */
 export function useRefreshSession() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY }),
+      queryClient.invalidateQueries({ queryKey: ACCOUNT_QUERY_KEY }),
+    ]);
 }

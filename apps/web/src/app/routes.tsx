@@ -15,6 +15,7 @@ import { ReleaseBatchPage } from '../pages/admin/ReleaseBatchPage.js';
 import { EditVenuePage, NewVenuePage } from '../pages/admin/VenueFormPage.js';
 import { CheckoutPage } from '../pages/CheckoutPage.js';
 import { ChooseSeatsPage } from '../pages/ChooseSeatsPage.js';
+import { ConfirmEmailChangePage } from '../pages/ConfirmEmailChangePage.js';
 import { EventDetailPage } from '../pages/EventDetailPage.js';
 import { ErrorPage } from '../pages/ErrorPage.js';
 import { EventsPage } from '../pages/EventsPage.js';
@@ -45,6 +46,8 @@ export const routes: RouteObject[] = [
           { path: 'register', element: <RegisterPage /> },
           // The API's verification emails link here (`VERIFY_EMAIL_PATH` in apps/api).
           { path: 'verify-email', element: <VerifyEmailPage /> },
+          // Email-change emails link here (`CONFIRM_EMAIL_CHANGE_PATH` in apps/api); no login needed.
+          { path: 'confirm-email-change', element: <ConfirmEmailChangePage /> },
           // Logged-in users only.
           {
             element: <RequireAuth />,
