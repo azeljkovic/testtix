@@ -163,3 +163,9 @@ function invalidToken(): ProblemException {
 export function formatHours(hours: number): string {
   return hours === 1 ? '1 hour' : `${String(hours)} hours`;
 }
+
+/** `30 minutes`, `1 hour`, `90 minutes`, `2 hours`: whole hours as hours. */
+export function formatMinutes(minutes: number): string {
+  if (minutes % 60 === 0) return formatHours(minutes / 60);
+  return minutes === 1 ? '1 minute' : `${String(minutes)} minutes`;
+}

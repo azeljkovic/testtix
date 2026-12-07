@@ -12,6 +12,14 @@ export class PasswordService {
   /** Checked when there is no usable hash, so every failed login costs the same time. */
   private dummyHash: Promise<string> | undefined;
 
+  /**
+   * Whether a stored hash can ever match a password: false for markers like `!locked` (seed
+   * scenario buyers, whom nobody can log in as).
+   */
+  static isUsableHash(storedHash: string): boolean {
+    return storedHash.startsWith('$argon2');
+  }
+
   async hash(password: string): Promise<string> {
     return hash(password);
   }

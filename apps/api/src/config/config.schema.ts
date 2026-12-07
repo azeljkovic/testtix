@@ -113,6 +113,8 @@ export const envSchema = z
       .optional(),
     // How long an email verification link works.
     EMAIL_VERIFICATION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(24),
+    // How long a password-reset link works.
+    PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
     // The API process also runs the background job worker. Set false when the worker runs as its
     // own process (`node dist/worker.js`), e.g. to scale it separately.
     WORKER_IN_PROCESS: z
@@ -158,12 +160,15 @@ export const envSchema = z
       .default(true),
     // Every route not in another group, except health, metrics and payment webhooks.
     RATE_LIMIT_DEFAULT: rateLimit.prefault('600/1m'),
-    // Log in, register and verify email, together (on top of the default group).
+    // Log in, register, verify email and reset passwords, together (on top of the default group).
     RATE_LIMIT_AUTH: rateLimit.prefault('20/1m'),
     // The test API (`/__test/*`), instead of the default group.
     RATE_LIMIT_TEST_API: rateLimit.prefault('300/1m'),
     // `POST /auth/verify-email/resend`, per user (on top of the default group).
     RATE_LIMIT_VERIFICATION_RESEND: rateLimit.prefault('3/15m'),
+    // `POST /auth/password-reset` (asking for a reset email), per client address (on top of the
+    // default and auth groups).
+    RATE_LIMIT_PASSWORD_RESET: rateLimit.prefault('5/15m'),
     // When set, requests with this value in an `X-Load-Test-Key` header skip every rate limit.
     LOAD_TEST_KEY: z.string().min(16, 'Must be at least 16 characters').optional(),
   })
@@ -208,6 +213,7 @@ export const envSchema = z
     mailFrom: env.MAIL_FROM,
     webBaseUrl: (env.WEB_BASE_URL ?? DEV_WEB_BASE_URL).replace(/\/+$/, ''),
     emailVerificationTtlMs: env.EMAIL_VERIFICATION_TTL_HOURS * 60 * 60 * 1000,
+    passwordResetTtlMs: env.PASSWORD_RESET_TTL_MINUTES * 60 * 1000,
     workerInProcess: env.WORKER_IN_PROCESS,
     holdSweeper: {
       enabled: env.HOLD_SWEEPER_ENABLED,
@@ -237,6 +243,7 @@ export const envSchema = z
         auth: env.RATE_LIMIT_AUTH,
         testApi: env.RATE_LIMIT_TEST_API,
         verificationResend: env.RATE_LIMIT_VERIFICATION_RESEND,
+        passwordReset: env.RATE_LIMIT_PASSWORD_RESET,
       },
     },
   }));

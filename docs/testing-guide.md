@@ -289,13 +289,14 @@ Problem types so far:
 
 The API limits how many requests a client sends, so one script can't take the shared demo down. Limits apply to **groups** of routes, each with its own budget, counted per client address in Redis (shared by every API instance):
 
-| Group                | Routes                                                                                                                                                          | Counted per    | Default (env var)                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
-| `default`            | Every route not listed below                                                                                                                                    | client address | 600 per minute (`RATE_LIMIT_DEFAULT`)               |
-| `auth`               | `POST /auth/login`, `/auth/register`, `/auth/verify-email`, `PUT /account/password`, `POST /account/email-change` and `/account/email-change/confirm`, together | client address | 20 per minute (`RATE_LIMIT_AUTH`)                   |
-| `testApi`            | The [test API](#test-mode) (`/__test/*`), **instead of** `default`                                                                                              | client address | 300 per minute (`RATE_LIMIT_TEST_API`)              |
-| `verificationResend` | `POST /auth/verify-email/resend` and `POST /account/email-change`, together                                                                                     | user           | 3 per 15 minutes (`RATE_LIMIT_VERIFICATION_RESEND`) |
-| none                 | `GET /health`, `GET /health/ready`, `GET /metrics`, `POST /webhooks/payments`                                                                                   | –              | never limited                                       |
+| Group                | Routes                                                                                                                                                                                                                     | Counted per    | Default (env var)                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
+| `default`            | Every route not listed below                                                                                                                                                                                               | client address | 600 per minute (`RATE_LIMIT_DEFAULT`)               |
+| `auth`               | `POST /auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/password-reset` and `/auth/password-reset/confirm`, `PUT /account/password`, `POST /account/email-change` and `/account/email-change/confirm`, together | client address | 20 per minute (`RATE_LIMIT_AUTH`)                   |
+| `testApi`            | The [test API](#test-mode) (`/__test/*`), **instead of** `default`                                                                                                                                                         | client address | 300 per minute (`RATE_LIMIT_TEST_API`)              |
+| `verificationResend` | `POST /auth/verify-email/resend` and `POST /account/email-change`, together                                                                                                                                                | user           | 3 per 15 minutes (`RATE_LIMIT_VERIFICATION_RESEND`) |
+| `passwordReset`      | `POST /auth/password-reset` (asking for a reset email; also counts towards `auth`)                                                                                                                                         | client address | 5 per 15 minutes (`RATE_LIMIT_PASSWORD_RESET`)      |
+| none                 | `GET /health`, `GET /health/ready`, `GET /metrics`, `POST /webhooks/payments`                                                                                                                                              | –              | never limited                                       |
 
 A request counts towards `default` and its other groups (a login uses up one of `default` and one of `auth`). Every request counts, also those that then fail: limits are checked first, before authentication, CSRF and validation, so 401s and 403s use up the budget too. The per-user resend limit is checked after authentication.
 
@@ -342,6 +343,8 @@ Accounts log in with email and password. A login session is a cookie; there are 
 | `GET /auth/me`                       | session        | 200 with the user and session, 401 without a valid session                                                                                    |
 | `POST /auth/verify-email`            | CSRF           | `{ token }` → 204, verifies the email address of the token's account (see [Email verification](#email-verification))                          |
 | `POST /auth/verify-email/resend`     | session + CSRF | 204, emails the logged-in user a new verification link                                                                                        |
+| `POST /auth/password-reset`          | CSRF           | `{ email }` → 202, emails the account a password-reset link (see [Resetting a forgotten password](#resetting-a-forgotten-password))           |
+| `POST /auth/password-reset/confirm`  | CSRF           | `{ token, newPassword }` → 204, sets the password and ends every session of the account                                                       |
 | `GET /account`                       | session        | 200, the user plus `pendingEmailChange` and `credentialsLocked` (see [Changing account details](#changing-account-details))                   |
 | `PATCH /account`                     | session + CSRF | `{ name }` → 200, changes the name                                                                                                            |
 | `PUT /account/password`              | session + CSRF | `{ currentPassword, newPassword }` → 204, changes the password and ends the user's other sessions                                             |
@@ -453,6 +456,58 @@ token=$(curl -s "http://localhost:8025/api/v1/message/$id" | jq -r .Text | grep 
 curl -s -X POST http://localhost:3000/account/email-change/confirm -H "Cookie: $cookie" -H "X-CSRF-Token: $csrf" \
   -H 'Content-Type: application/json' -d "{\"token\":\"$token\"}"
 curl -s http://localhost:3000/account -H "Cookie: $cookie" | jq '{email, emailVerified, pendingEmailChange}'
+```
+
+### Resetting a forgotten password
+
+Someone who forgot their password asks for a link by email and sets a new password with it ("Forgot your password?" on the web app's login page). Neither step needs a session.
+
+1. `POST /auth/password-reset` with `{ "email": "…" }` → **always 202**, with no body. If an account uses the address, it gets **Reset your password** with a link to `<WEB_BASE_URL>/reset-password?token=<token>` (43 URL-safe characters; the server stores only the SHA-256 hash). The email is sent **after** the response, so poll Mailpit for it. An unknown address gets the same 202 and nothing is sent: neither the status, the body nor the response time tells which addresses have an account.
+2. `POST /auth/password-reset/confirm` with `{ "token": "…", "newPassword": "…" }` → 204. The password is changed and **every** session of the account ends, including the one the request came with (its `testtix_session` cookie is cleared), so log in again with the new password. The user gets **Your password was changed**.
+
+Nothing changes until the link is used: the old password and every session keep working. Opening the link also proves the address, so an unverified account becomes verified (and its verification links stop working), and a pending [email change](#changing-account-details) is cancelled.
+
+| Situation                                                           | Result                                                                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| An unknown address, or a [scenario buyer](#seed-scenarios)          | 202, nothing is sent                                                                                                                  |
+| A [seeded account](#seeded-accounts)                                | 202, no link: it gets **Your password can't be reset**, which explains that seeded passwords never change and links to the login page |
+| A second request before using the link                              | Replaces the first: only the newest link works (the older one is a 400 `verification-token-invalid`)                                  |
+| The same link used again                                            | 400 `verification-token-invalid`: a reset link works **once** (unlike verification links)                                             |
+| Two requests with the same link at once                             | One 204, one 400 `verification-token-invalid`                                                                                         |
+| The link after `PASSWORD_RESET_TTL_MINUTES` (default 60)            | 400 `verification-token-expired`, the password stays. One millisecond earlier it still works                                          |
+| An unknown or malformed token                                       | 400 `verification-token-invalid`; an empty token is a 400 `validation-error`                                                          |
+| A `newPassword` outside 8–128 characters                            | 400 `validation-error` on `newPassword`; the link still works                                                                         |
+| Without a CSRF token                                                | 403 `csrf-token-invalid`                                                                                                              |
+| A sixth request for a reset email from one client within 15 minutes | 429 `rate-limited`, whatever the addresses (`RATE_LIMIT_PASSWORD_RESET`, see [Rate limits](#rate-limits))                             |
+| The SMTP server is down                                             | Still 202 (the failure is only logged); the notice after a reset is best effort, the password changes regardless                      |
+
+To test expiry, [freeze the clock](#the-server-clock), ask for a link, then `advanceBy` 3 600 000 ms.
+
+A complete reset for a user from the test API, reading the link from [Mailpit](#email):
+
+<!-- example: group=password-reset -->
+
+```sh
+session=$(curl -s -X POST http://localhost:3000/__test/sessions \
+  -H 'Content-Type: application/json' -d '{"role":"CUSTOMER","password":"correct horse battery"}')
+cookie=$(echo "$session" | jq -r .cookie)
+csrf=$(echo "$session" | jq -r .csrfToken)
+email=$(echo "$session" | jq -r .user.email)
+curl -s -X POST http://localhost:3000/auth/password-reset -H "Cookie: $cookie" -H "X-CSRF-Token: $csrf" \
+  -H 'Content-Type: application/json' -d "{\"email\":\"$email\"}" -w '%{http_code}\n'
+# The link in the email (sent after the response, so wait for it)
+until id=$(curl -s -G http://localhost:8025/api/v1/search \
+  --data-urlencode "query=to:\"$email\" subject:\"Reset your password\"" | jq -er '.messages[0].ID'); do
+  sleep 0.2
+done
+token=$(curl -s "http://localhost:8025/api/v1/message/$id" | jq -r .Text | grep -o 'token=[A-Za-z0-9_-]*' | head -1 | cut -d= -f2)
+curl -s -X POST http://localhost:3000/auth/password-reset/confirm -H "Cookie: $cookie" -H "X-CSRF-Token: $csrf" \
+  -H 'Content-Type: application/json' -d "{\"token\":\"$token\",\"newPassword\":\"a brand new password\"}" -w '%{http_code}\n'
+# Every session has ended: log in with the new password
+jar=$(mktemp)
+login_csrf=$(curl -s -c "$jar" http://localhost:3000/auth/csrf | jq -r .csrfToken)
+curl -s -b "$jar" -X POST http://localhost:3000/auth/login -H "X-CSRF-Token: $login_csrf" \
+  -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"a brand new password\"}" | jq .user.email
 ```
 
 ## Public catalogue
@@ -1015,7 +1070,7 @@ The API sends email over SMTP (`SMTP_URL`). Locally that is [Mailpit](https://ma
 
 - Every email has an HTML and a plain-text part, `From` is `MAIL_FROM` (default `TestTix <no-reply@testtix.test>`), and links point at the web app (`WEB_BASE_URL`, default `http://localhost:5173`).
 - The `Date` header follows the [server clock](#the-server-clock), so an email sent while the clock is frozen carries the frozen time.
-- The verification email is sent while the request is handled: when the request returns, Mailpit has the message. The [e-ticket email](#e-ticket-email) comes from a background job and arrives later, so poll for email instead of reading once.
+- The verification email is sent while the request is handled: when the request returns, Mailpit has the message. The [password-reset email](#resetting-a-forgotten-password) is sent just after the response, and the [e-ticket email](#e-ticket-email) comes from a background job and arrives later, so poll for email instead of reading once.
 
 ```sh
 # Register (with a CSRF token, as in the login example), then read the verification email

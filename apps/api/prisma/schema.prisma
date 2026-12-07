@@ -106,6 +106,7 @@ model User {
   sessions          Session[]
   verificationToken EmailVerificationToken?
   emailChange       EmailChangeRequest?
+  passwordReset     PasswordResetToken?
   holds             Hold[]
   orders            Order[]
 
@@ -169,6 +170,25 @@ model EmailChangeRequest {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("email_change_requests")
+}
+
+/// A user's current password-reset link (C7.3). At most one per user: a new request replaces the
+/// old one, so only the latest email's link works. Unlike the other links, it works once.
+model PasswordResetToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @unique @map("user_id") @db.Uuid
+  /// SHA-256 of the token in the link. The token itself is never stored.
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Set when the link is used; a used link is invalid.
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  /// When the current link was issued.
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
 }
 
 model Venue {

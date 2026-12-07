@@ -9,6 +9,8 @@ import {
   PASSWORD_MIN_LENGTH,
   RegisterRequestSchema,
   RequestEmailChangeRequestSchema,
+  RequestPasswordResetRequestSchema,
+  ResetPasswordRequestSchema,
   UpdateAccountRequestSchema,
   VERIFICATION_TOKEN_MAX_LENGTH,
   VerifyEmailRequestSchema,
@@ -186,5 +188,42 @@ describe('ConfirmEmailChangeRequestSchema', () => {
         token: 't'.repeat(VERIFICATION_TOKEN_MAX_LENGTH + 1),
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('RequestPasswordResetRequestSchema', () => {
+  it('normalises the email', () => {
+    expect(RequestPasswordResetRequestSchema.parse({ email: ' Ada@Example.com ' })).toEqual({
+      email: 'ada@example.com',
+    });
+  });
+
+  it.each([
+    ['an invalid email', { email: 'nope' }],
+    ['an unknown field', { email: 'a@example.com', password: 'x' }],
+  ])('rejects %s', (_case, body) => {
+    expect(RequestPasswordResetRequestSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('ResetPasswordRequestSchema', () => {
+  const valid = { token: 't'.repeat(43), newPassword: 'p'.repeat(PASSWORD_MIN_LENGTH) };
+
+  it('accepts a valid request and keeps the password as typed', () => {
+    const newPassword = '  spaced out  ';
+    expect(ResetPasswordRequestSchema.parse({ ...valid, newPassword })).toEqual({
+      ...valid,
+      newPassword,
+    });
+  });
+
+  it.each([
+    ['an empty token', { token: '' }],
+    ['an overlong token', { token: 't'.repeat(VERIFICATION_TOKEN_MAX_LENGTH + 1) }],
+    ['a short password', { newPassword: 'p'.repeat(PASSWORD_MIN_LENGTH - 1) }],
+    ['a long password', { newPassword: 'p'.repeat(PASSWORD_MAX_LENGTH + 1) }],
+    ['an unknown field', { email: 'a@example.com' }],
+  ])('rejects %s', (_case, override) => {
+    expect(ResetPasswordRequestSchema.safeParse({ ...valid, ...override }).success).toBe(false);
   });
 });

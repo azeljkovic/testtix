@@ -151,8 +151,35 @@ describe('MailRenderer: account emails', () => {
     expect(
       renderer.render('email-changed', { name: 'Ada', newEmail: 'new@example.com' }).text,
     ).toContain('Your TestTix account now uses new@example.com.');
-    const password = renderer.render('password-changed', { name: 'Ada' });
+    const password = renderer.render('password-changed', { name: 'Ada', byResetLink: false });
     expect(password.subject).toBe('Your password was changed');
     expect(password.html).toContain('Hi Ada,');
+    expect(password.text).toContain('Every other browser');
+    const reset = renderer.render('password-changed', { name: 'Ada', byResetLink: true });
+    expect(reset.text).toContain('reset with a link sent to this address. Every browser');
+    expect(reset.text).not.toContain('Every other browser');
+  });
+
+  it('renders the password-reset link', () => {
+    const mail = renderer.render('reset-password', {
+      name: 'Ada',
+      resetUrl: 'https://shop.example.com/reset-password?token=abc',
+      expiresIn: '1 hour',
+    });
+    expect(mail.subject).toBe('Reset your password');
+    expect(mail.text).toContain('\nhttps://shop.example.com/reset-password?token=abc\n');
+    expect(mail.text).toContain('The link works once, for 1 hour.');
+    expect(mail.html).toContain('href="https://shop.example.com/reset-password?token&#x3D;abc"');
+  });
+
+  it('explains why a seeded account gets no reset link', () => {
+    const mail = renderer.render('password-reset-unavailable', {
+      name: 'Ada',
+      loginUrl: 'https://shop.example.com/login',
+    });
+    expect(mail.subject).toBe("Your password can't be reset");
+    expect(mail.text).toContain('seeded test accounts');
+    expect(mail.text).toContain('\nhttps://shop.example.com/login\n');
+    expect(mail.text).not.toContain('reset-password?token');
   });
 });
