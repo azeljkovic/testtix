@@ -21,21 +21,33 @@ How to test TestTix from the outside: what the API promises, and the hooks it gi
 
 ### Account pages
 
-| Path                    | Who       | What it shows                                                                                                                                                                              |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/register`             | anyone    | Name, Email, Password. Creates a customer, logs it in and goes to `/account`                                                                                                               |
-| `/login`                | anyone    | Email, Password. Goes to `redirectTo` (or `/`) afterwards. Below the form, **Test accounts** lists the [seeded accounts](#seeded-accounts), with a copy button for each email and password |
-| `/verify-email?token=…` | anyone    | The landing page of the [verification email](#email-verification): verifies the token and shows the outcome                                                                                |
-| `/account`              | logged in | Name, email, verification status and account type; unverified users get "Send a new verification email"                                                                                    |
-| `/orders`               | logged in | [Your orders](#your-orders) for upcoming events (`?when=past`: past events)                                                                                                                |
-| `/orders/<order id>`    | logged in | [One order](#order-page): its status, and its tickets once confirmed                                                                                                                       |
-| `/admin`                | admins    | The [admin area](#admin-pages): the overview of upcoming events and their tickets                                                                                                          |
+| Path                            | Who       | What it shows                                                                                                                                                                              |
+| ------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/register`                     | anyone    | Name, Email, Password. Creates a customer, logs it in and goes to `/account`                                                                                                               |
+| `/login`                        | anyone    | Email, Password. Goes to `redirectTo` (or `/`) afterwards. Below the form, **Test accounts** lists the [seeded accounts](#seeded-accounts), with a copy button for each email and password |
+| `/verify-email?token=…`         | anyone    | The landing page of the [verification email](#email-verification): verifies the token and shows the outcome                                                                                |
+| `/account`                      | logged in | Name, email, verification status and account type, and the [account settings](#account-settings) forms; unverified users get "Send a new verification email"                               |
+| `/confirm-email-change?token=…` | anyone    | The landing page of the [email-change email](#changing-account-details): confirms the change and shows the outcome                                                                         |
+| `/orders`                       | logged in | [Your orders](#your-orders) for upcoming events (`?when=past`: past events)                                                                                                                |
+| `/orders/<order id>`            | logged in | [One order](#order-page): its status, and its tickets once confirmed                                                                                                                       |
+| `/admin`                        | admins    | The [admin area](#admin-pages): the overview of upcoming events and their tickets                                                                                                          |
 
 - **Header.** Visitors see "Log in" and "Register" links, which return to the current page. A logged-in user gets "My tickets" in the main navigation and a menu button named `<name>, account menu` with "Account", "Your orders", "Admin" (admins only) and "Log out". Logging out goes to the home page.
 - **Guards.** A visitor opening `/account`, a waiting room, checkout or order page, or any `/admin/…` page is sent to `/login?redirectTo=<path>`. A customer opening an admin page stays on the URL and sees "Access denied". `redirectTo` must be a path on the same site; anything else (`https://…`, `//host`) is ignored and the login goes to `/`.
 - **Validation.** The forms check the same rules as the API before sending anything (see [Accounts and sessions](#accounts-and-sessions)) and show the API's own messages, such as "Password must be at least 8 characters", under the field. The field gets `aria-invalid="true"`, the message is its accessible description, and the first invalid field gets focus. Errors the API reports for a field (a taken email) go to that field; others (wrong password, server or network errors) appear in an alert above the form.
 - **Verification page outcomes:** "Email verified", "Verification link expired", "Verification link not valid" (unknown or replaced token), "Verification link incomplete" (no token) and an error with "Try again". The expired and invalid pages offer "Send a new verification email" to the logged-in owner, or a "Log in" link to anyone else.
+- **Email change page outcomes:** "Email address changed" (with "Go to your account", or "Log in" in a browser where nobody is logged in), "Email change link expired", "Email change link not valid" (unknown, replaced or cancelled token), "Email address already in use" (someone registered the address before the link was opened), "Email change link incomplete" (no token) and an error with "Try again". All but the first and the last point back to `/account` to start again.
 - The page checks the session with `GET /api/auth/me` on load. For visitors that is a 401, which the browser console lists as a failed request; it isn't an app error.
+
+#### Account settings
+
+`/account` has a section (a `region`) for each change, named by its heading. The rules and errors are the API's, see [Changing account details](#changing-account-details).
+
+- **Your name.** Name, "Save name". The new name shows at once in the details and in the header's account menu, and "Your name is saved." is announced.
+- **Email address.** "You log in with <email>.", then New email address, Current password and "Send confirmation link". On success the form clears and a "Change waiting for confirmation" box (a `group`) shows the new address and until when the link works, with "Cancel change". A new request replaces the pending one. The email address itself changes only when the link is opened.
+- **Password.** Current password, New password, Confirm new password and "Change password". The confirmation is checked in the browser only ("Enter the new password again", "The passwords don’t match"); it isn't sent. On success the form clears and "Your password is changed. Your other devices are logged out." is announced.
+- **Errors.** A wrong current password, a taken address or the current address go to their field; a refused request without a field (rate limit, `account-locked`, server down) is an alert above the form. Successes are announced through each section's `status`.
+- **Seeded accounts** (`credentialsLocked`) see why their email address and password can't be changed instead of those two forms; the name form works.
 
 ### Event pages
 

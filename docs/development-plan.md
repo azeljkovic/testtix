@@ -445,6 +445,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 - `/account` gets forms for the name, the email address (with the pending change and "Cancel change") and the password (with a confirmation field); seeded accounts see why they can't change their email or password. A landing page `/confirm-email-change?token=…` confirms the change.
 - The header's account menu shows a new name at once.
 - Verify: component tests (MSW) for each form's validation, server errors on their fields, success and the locked state; the landing page's outcomes; axe checks; a manual run against the real API and Mailpit.
+- Also added: the account page loads `GET /account` (skeleton, error with "Try again"); a confirmation field for the new password, checked in the browser only; "Email address already in use" on the landing page when someone registered the address before the link was opened; `LinkResult` shared by both email landing pages; an "Account settings" section in the testing guide.
 
 ---
 

@@ -29,7 +29,7 @@ describe('route guards', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Your account' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('ada@example.com', { selector: 'dd' })).toBeInTheDocument();
+    expect(await screen.findByText('ada@example.com', { selector: 'dd' })).toBeInTheDocument();
   });
 
   it('denies a customer the admin area', async () => {

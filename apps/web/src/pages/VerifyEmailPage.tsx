@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { verifyEmail } from '../api/auth.js';
 import { ApiError } from '../api/errors.js';
+import { LinkResult } from '../auth/LinkResult.js';
 import { authPagePath } from '../auth/redirect.js';
 import { ResendVerification } from '../auth/ResendVerification.js';
 import { SESSION_QUERY_KEY, useSession } from '../auth/session.js';
@@ -36,13 +36,13 @@ export function VerifyEmailPage() {
 
   if (token === '') {
     return (
-      <Result title="Verification link incomplete">
+      <LinkResult title="Verification link incomplete">
         <p>
           This link is missing its code. Open the link from the verification email again, or copy
           the whole address into your browser.
         </p>
         <GetNewLink />
-      </Result>
+      </LinkResult>
     );
   }
   if (verification.isPending) {
@@ -55,12 +55,12 @@ export function VerifyEmailPage() {
   }
   if (verification.isSuccess) {
     return (
-      <Result title="Email verified">
+      <LinkResult title="Email verified">
         <p>Thanks, your email address is verified. You can now buy tickets.</p>
         <Link to="/events" className={TEXT_LINK_CLASS}>
           Browse events
         </Link>
-      </Result>
+      </LinkResult>
     );
   }
 
@@ -68,40 +68,30 @@ export function VerifyEmailPage() {
   const code = error instanceof ApiError ? error.code : undefined;
   if (code === 'VERIFICATION_TOKEN_EXPIRED') {
     return (
-      <Result title="Verification link expired">
+      <LinkResult title="Verification link expired">
         <p>This verification link has expired.</p>
         <GetNewLink />
-      </Result>
+      </LinkResult>
     );
   }
   if (code === 'VERIFICATION_TOKEN_INVALID' || code === 'VALIDATION_ERROR') {
     return (
-      <Result title="Verification link not valid">
+      <LinkResult title="Verification link not valid">
         <p>
           This link is incorrect, or a newer verification email has replaced it. Use the link in the
           latest email.
         </p>
         <GetNewLink />
-      </Result>
+      </LinkResult>
     );
   }
   return (
-    <Result title="We couldn’t verify your email">
+    <LinkResult title="We couldn’t verify your email">
       <p role="alert">{errorMessage(error)}</p>
       <button type="button" onClick={() => void verification.refetch()} className={TEXT_LINK_CLASS}>
         Try again
       </button>
-    </Result>
-  );
-}
-
-function Result({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="flex max-w-2xl flex-col items-start gap-4 text-neutral-700">
-      <PageTitle title={title} />
-      <h1 className="text-3xl font-bold tracking-tight text-neutral-900">{title}</h1>
-      {children}
-    </div>
+    </LinkResult>
   );
 }
 

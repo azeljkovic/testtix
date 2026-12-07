@@ -26,6 +26,7 @@ export const handlers = [
   ),
   // Nobody is logged in; `logInAs(user)` from `./auth.js` changes that.
   http.get('/api/auth/me', () => problemResponse({ status: 401 })),
+  http.get('/api/account', () => problemResponse({ status: 401 })),
   http.get('/api/auth/csrf', () =>
     HttpResponse.json({ csrfToken: MOCK_CSRF_TOKEN } satisfies Schemas['CsrfTokenDto_Output']),
   ),

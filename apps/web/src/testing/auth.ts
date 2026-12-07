@@ -1,6 +1,7 @@
 import { CSRF_HEADER } from '@testtix/shared';
 import { http, HttpResponse } from 'msw';
 
+import { accountOf } from './account.js';
 import { type Schemas, server } from './msw-server.js';
 import { problemResponse } from './problems.js';
 
@@ -30,15 +31,22 @@ export function sessionFor(user: AuthUser): AuthSession {
 
 /**
  * Makes `GET /api/auth/me` return a session for `user`, as the API does once the session cookie is
- * set. Call it before rendering, or inside a handler that logs in.
+ * set, and `GET /api/account` its account (`accountOf(user)`; `mockAccount()` changes it). Call it
+ * before rendering, or inside a handler that logs in.
  */
 export function logInAs(user: AuthUser): void {
-  server.use(http.get('/api/auth/me', () => HttpResponse.json(sessionFor(user))));
+  server.use(
+    http.get('/api/auth/me', () => HttpResponse.json(sessionFor(user))),
+    http.get('/api/account', () => HttpResponse.json(accountOf(user))),
+  );
 }
 
 /** Makes `GET /api/auth/me` answer 401 again, as after a logout. */
 export function logOut(): void {
-  server.use(http.get('/api/auth/me', () => problemResponse({ status: 401 })));
+  server.use(
+    http.get('/api/auth/me', () => problemResponse({ status: 401 })),
+    http.get('/api/account', () => problemResponse({ status: 401 })),
+  );
 }
 
 /**
