@@ -1,4 +1,9 @@
-import type { LoginRequest, RegisterRequest } from '@testtix/shared';
+import type {
+  LoginRequest,
+  RegisterRequest,
+  RequestPasswordResetRequest,
+  ResetPasswordRequest,
+} from '@testtix/shared';
 
 import { api, csrfHeader } from './client.js';
 import { unwrap } from './errors.js';
@@ -37,4 +42,22 @@ export async function verifyEmail(token: string): Promise<void> {
 
 export async function resendVerificationEmail(): Promise<void> {
   unwrap(await api.POST('/auth/verify-email/resend', { params: { header: await csrfHeader() } }));
+}
+
+/**
+ * `POST /auth/password-reset`: emails a reset link if an account uses the address. Always a 202, so
+ * the answer never says whether one does.
+ */
+export async function requestPasswordReset(body: RequestPasswordResetRequest): Promise<void> {
+  unwrap(await api.POST('/auth/password-reset', { params: { header: await csrfHeader() }, body }));
+}
+
+/** `POST /auth/password-reset/confirm`: sets the new password and ends every session of the user. */
+export async function resetPassword(body: ResetPasswordRequest): Promise<void> {
+  unwrap(
+    await api.POST('/auth/password-reset/confirm', {
+      params: { header: await csrfHeader() },
+      body,
+    }),
+  );
 }

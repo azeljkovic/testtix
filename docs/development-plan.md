@@ -462,6 +462,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 - `/forgot-password` (email, then "If an account uses …, we've sent a link") and `/reset-password?token=…` (new password with a confirmation field; outcomes for missing, expired and invalid links, each linking back to `/forgot-password`). On success, the login page with a "Your password is reset" notice.
 - The login page links "Forgot your password?".
 - Verify: component tests (MSW) for both pages' validation, server errors, success and link outcomes, the login link and notice; axe checks; a manual run against the real API and Mailpit, including an expired link with the test clock.
+- Also added: "Check your email" offers "send another link" (the form again, address kept); a token too long to be real shows "Reset link not valid" without calling the API; the forgot and reset pages count as auth pages for `redirectTo`; the password-confirmation check is shared with the account page.
 
 ---
 

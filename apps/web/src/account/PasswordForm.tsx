@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { changePassword } from '../api/account.js';
 import { FormAlert } from '../forms/FormAlert.js';
 import { formLevelError, showSubmitError } from '../forms/form-errors.js';
-import { type Conversion, type FormatErrors, requestResolver } from '../forms/request-resolver.js';
+import { passwordConfirmationError } from '../forms/password-confirmation.js';
+import { type Conversion, requestResolver } from '../forms/request-resolver.js';
 import { SubmitButton } from '../forms/SubmitButton.js';
 import { TextField } from '../forms/TextField.js';
 import { AccountSection, FormStatus, LockedNote } from './AccountSection.js';
@@ -24,15 +25,9 @@ const resolver = requestResolver(
   ChangePasswordRequestSchema,
   ({ currentPassword, newPassword, confirmPassword }: PasswordValues): Conversion => ({
     request: { currentPassword, newPassword },
-    errors: confirmationError(newPassword, confirmPassword),
+    errors: passwordConfirmationError(newPassword, confirmPassword),
   }),
 );
-
-function confirmationError(newPassword: string, confirmPassword: string): FormatErrors {
-  if (confirmPassword === '') return { confirmPassword: 'Enter the new password again' };
-  if (confirmPassword !== newPassword) return { confirmPassword: 'The passwords don’t match' };
-  return {};
-}
 
 /** "Password": `PUT /account/password`, which logs the user out everywhere else. */
 export function PasswordForm({ locked }: { locked: boolean }) {

@@ -21,6 +21,8 @@ describe('safeRedirectPath', () => {
     ['a relative path', 'events'],
     ['the login page', '/login?redirectTo=/account'],
     ['the register page', '/register'],
+    ['the forgot-password page', '/forgot-password'],
+    ['a password-reset link', '/reset-password?token=abc123'],
   ])('falls back for %s', (_case, redirectTo) => {
     expect(safeRedirectPath(redirectTo, '/fallback')).toBe('/fallback');
   });

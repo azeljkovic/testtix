@@ -11,3 +11,15 @@ export function FormAlert({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/** A form-level confirmation (not an error), e.g. above the login form after a password reset. */
+export function FormNotice({ children }: { children: ReactNode }) {
+  return (
+    <div
+      role="status"
+      className="border border-green-300 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
+    >
+      {children}
+    </div>
+  );
+}

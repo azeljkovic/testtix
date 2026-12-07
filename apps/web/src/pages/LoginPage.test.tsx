@@ -3,6 +3,7 @@ import { SEEDED_ACCOUNTS } from '@testtix/shared';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 
+import { PASSWORD_RESET_STATE } from '../auth/login-notice.js';
 import { axe } from '../testing/axe.js';
 import { csrfHeaderOf, customer, loggedInResponse, logInAs } from '../testing/auth.js';
 import { MOCK_CSRF_TOKEN, server } from '../testing/msw-server.js';
@@ -136,6 +137,43 @@ describe('login page', () => {
 
     expect(router.state.location.pathname).toBe('/register');
     expect(router.state.location.search).toBe('?redirectTo=%2Fevents');
+  });
+
+  it('links to the forgot-password page', async () => {
+    const { user, router } = renderApp('/login');
+
+    await user.click(await screen.findByRole('link', { name: 'Forgot your password?' }));
+
+    expect(router.state.location.pathname).toBe('/forgot-password');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Forgot your password?' }),
+    ).toBeVisible();
+  });
+
+  it('has no password-reset notice unless the reset page sent the user here', async () => {
+    renderApp('/login');
+
+    await screen.findByRole('heading', { level: 1, name: 'Log in' });
+    expect(screen.queryByText(/Your password is reset/)).not.toBeInTheDocument();
+  });
+
+  it('shows the password-reset notice until an error takes its place', async () => {
+    server.use(
+      http.post('/api/auth/login', () =>
+        problemResponse({ status: 401, code: 'INVALID_CREDENTIALS' }),
+      ),
+    );
+    const { user } = renderApp({ pathname: '/login', state: PASSWORD_RESET_STATE });
+    expect(
+      await screen.findByText('Your password is reset. Log in with your new password.'),
+    ).toHaveAttribute('role', 'status');
+
+    await fillIn(user, 'ada@example.com', 'the old password');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The email address or password is incorrect.',
+    );
+    expect(screen.queryByText(/Your password is reset/)).not.toBeInTheDocument();
   });
 
   describe('test accounts', () => {
