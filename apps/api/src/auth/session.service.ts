@@ -1,5 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
-
 import { Inject, Injectable } from '@nestjs/common';
 
 import { ClockService } from '../clock/clock.service.js';
@@ -8,9 +6,7 @@ import type { AppConfig } from '../config/config.schema.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../infra/prisma.service.js';
 import { uuidv7 } from '../infra/uuid.js';
-
-/** 32 random bytes, base64url-encoded without padding. */
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+import { hashToken, newToken, TOKEN_PATTERN } from './tokens.js';
 
 /**
  * A session's expiry moves forward at most this often. Saves a database write on every request,
@@ -52,7 +48,7 @@ export class SessionService {
 
   async create(userId: string): Promise<NewSession> {
     const now = await this.clock.now();
-    const token = randomBytes(32).toString('base64url');
+    const token = newToken();
     const expiresAt = new Date(now.getTime() + this.ttlMs);
     await this.prisma.session.create({
       data: { id: uuidv7(now), userId, tokenHash: hashToken(token), expiresAt, createdAt: now },
@@ -102,8 +98,4 @@ export class SessionService {
     if (!TOKEN_PATTERN.test(token)) return;
     await this.prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
   }
-}
-
-function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
 }

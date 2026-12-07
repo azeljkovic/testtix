@@ -13,6 +13,16 @@ export const MAIL_TEMPLATES_DIR = fileURLToPath(new URL('../../templates/mail/',
 /** Each email, with the variables its templates use. */
 export interface MailTemplateData {
   'verify-email': { name: string; verifyUrl: string; expiresIn: string };
+  /** Sent to the new address of an email change (C7.1). */
+  'confirm-email-change': {
+    name: string;
+    currentEmail: string;
+    confirmUrl: string;
+    expiresIn: string;
+  };
+  /** Sent to the old address once an email change is confirmed. */
+  'email-changed': { name: string; newEmail: string };
+  'password-changed': { name: string };
   /** The order confirmation, which carries the e-tickets (C4.4). */
   'order-confirmed': {
     name: string;
@@ -34,6 +44,9 @@ type Subjects = { readonly [K in MailTemplateName]: (data: MailTemplateData[K]) 
 
 const SUBJECTS: Subjects = {
   'verify-email': () => 'Verify your email address',
+  'confirm-email-change': () => 'Confirm your new email address',
+  'email-changed': () => 'Your email address was changed',
+  'password-changed': () => 'Your password was changed',
   'order-confirmed': (data) => `Your tickets for ${data.eventTitle}`,
 };
 

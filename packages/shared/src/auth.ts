@@ -26,21 +26,34 @@ export const EmailSchema = z
   .check(z.email({ error: 'Enter a valid email address' }))
   .describe('Email address. Surrounding spaces are removed and it is matched case-insensitively.');
 
+/** A display name: trimmed, 1–100 characters. */
+export const NameSchema = z
+  .string()
+  .trim()
+  .min(1, { error: 'Enter your name' })
+  .max(NAME_MAX_LENGTH, { error: `Name must be at most ${NAME_MAX_LENGTH} characters` })
+  .describe('Display name. Surrounding spaces are removed.');
+
+/** A password being set (registration, password change): the length rules apply. */
+export const NewPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, {
+    error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
+  })
+  .max(PASSWORD_MAX_LENGTH, { error: PASSWORD_TOO_LONG })
+  .describe(`${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} characters, used exactly as typed`);
+
+/** The account's current password, to confirm a change. Only checked against the stored hash. */
+export const CurrentPasswordSchema = z
+  .string()
+  .min(1, { error: 'Enter your current password' })
+  .max(PASSWORD_MAX_LENGTH, { error: PASSWORD_TOO_LONG })
+  .describe("The account's current password");
+
 export const RegisterRequestSchema = z.strictObject({
   email: EmailSchema,
-  password: z
-    .string()
-    .min(PASSWORD_MIN_LENGTH, {
-      error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
-    })
-    .max(PASSWORD_MAX_LENGTH, { error: PASSWORD_TOO_LONG })
-    .describe(`${PASSWORD_MIN_LENGTH}–${PASSWORD_MAX_LENGTH} characters, used exactly as typed`),
-  name: z
-    .string()
-    .trim()
-    .min(1, { error: 'Enter your name' })
-    .max(NAME_MAX_LENGTH, { error: `Name must be at most ${NAME_MAX_LENGTH} characters` })
-    .describe('Display name. Surrounding spaces are removed.'),
+  password: NewPasswordSchema,
+  name: NameSchema,
 });
 
 export const LoginRequestSchema = z.strictObject({
@@ -63,6 +76,40 @@ export const VerifyEmailRequestSchema = z.strictObject({
     .describe('The `token` query parameter of the link in the verification email'),
 });
 
+/** `PATCH /account`: the details a user can change directly. */
+export const UpdateAccountRequestSchema = z.strictObject({ name: NameSchema });
+
+export const ChangePasswordRequestSchema = z
+  .strictObject({ currentPassword: CurrentPasswordSchema, newPassword: NewPasswordSchema })
+  .superRefine((request, ctx) => {
+    if (request.newPassword === request.currentPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['newPassword'],
+        message: 'Choose a password different from your current one',
+      });
+    }
+  });
+
+export const RequestEmailChangeRequestSchema = z.strictObject({
+  newEmail: EmailSchema.describe(
+    'The new email address. It replaces the current one once the link sent to it is opened.',
+  ),
+  currentPassword: CurrentPasswordSchema,
+});
+
+export const ConfirmEmailChangeRequestSchema = z.strictObject({
+  token: z
+    .string()
+    .min(1)
+    .max(VERIFICATION_TOKEN_MAX_LENGTH)
+    .describe('The `token` query parameter of the link in the email-change email'),
+});
+
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequestSchema>;
+export type UpdateAccountRequest = z.infer<typeof UpdateAccountRequestSchema>;
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
+export type RequestEmailChangeRequest = z.infer<typeof RequestEmailChangeRequestSchema>;
+export type ConfirmEmailChangeRequest = z.infer<typeof ConfirmEmailChangeRequestSchema>;

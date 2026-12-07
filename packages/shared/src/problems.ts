@@ -43,6 +43,8 @@ export const PROBLEM_TYPES = {
   QUEUE_REQUIRED: 'urn:testtix:problem:queue-required',
   NO_WAITING_ROOM: 'urn:testtix:problem:no-waiting-room',
   RATE_LIMITED: 'urn:testtix:problem:rate-limited',
+  CURRENT_PASSWORD_WRONG: 'urn:testtix:problem:current-password-wrong',
+  ACCOUNT_LOCKED: 'urn:testtix:problem:account-locked',
 } as const satisfies Record<string, `urn:testtix:problem:${string}`>;
 
 export type ErrorCode = keyof typeof PROBLEM_TYPES;

@@ -65,6 +65,7 @@ export interface SessionClient {
   get: (path: string) => request.Test;
   post: (path: string, body?: object) => request.Test;
   patch: (path: string, body: object) => request.Test;
+  put: (path: string, body: object) => request.Test;
   delete: (path: string) => request.Test;
 }
 
@@ -78,6 +79,7 @@ export function sessionClient(app: NestFastifyApplication, session: TestSession)
     get: (path) => request(server).get(path).set('Cookie', session.cookie),
     post: (path, body) => write(request(server).post(path), body),
     patch: (path, body) => write(request(server).patch(path), body),
+    put: (path, body) => write(request(server).put(path), body),
     delete: (path) => write(request(server).delete(path)),
   };
 }

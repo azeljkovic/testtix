@@ -242,46 +242,48 @@ Branch on `type`, never on `title` or `detail`. App-specific types end in an err
 
 Problem types so far:
 
-| `type`                                             | Status | When                                                                                                                                                                                |
-| -------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `about:blank`                                      | any    | Unknown route (404), malformed JSON (400), not logged in or session expired (401), missing or wrong `X-Test-Key` (401), logged in without the required role (403), 5xx              |
-| `urn:testtix:problem:validation-error`             | 400    | Body, query or path parameters fail validation                                                                                                                                      |
-| `urn:testtix:problem:invalid-credentials`          | 401    | Login with a wrong email or password                                                                                                                                                |
-| `urn:testtix:problem:csrf-token-invalid`           | 403    | A POST, PUT, PATCH or DELETE without a valid `X-CSRF-Token` header (see [CSRF](#csrf-tokens))                                                                                       |
-| `urn:testtix:problem:email-already-registered`     | 409    | Registering an email that already has an account (`errors[0].path` is `email`)                                                                                                      |
-| `urn:testtix:problem:verification-token-invalid`   | 400    | [Verifying an email](#email-verification) with an unknown or malformed token, or one replaced by a newer email                                                                      |
-| `urn:testtix:problem:verification-token-expired`   | 400    | Verifying an email with an unused link past its expiry                                                                                                                              |
-| `urn:testtix:problem:email-already-verified`       | 409    | Asking for a new verification email when the address is already verified                                                                                                            |
-| `urn:testtix:problem:slug-taken`                   | 409    | Creating or renaming a venue or event with a `slug` that is taken (`errors[0].path` is `slug`)                                                                                      |
-| `urn:testtix:problem:venue-in-use`                 | 409    | Deleting a venue that an event uses                                                                                                                                                 |
-| `urn:testtix:problem:layout-locked`                | 409    | Replacing a venue's `sections`, or changing an event's `venueId`, after tickets were released                                                                                       |
-| `urn:testtix:problem:event-status-conflict`        | 409    | An [event action](#event-lifecycle) its status doesn't allow, e.g. publishing a published event or changing a cancelled one                                                         |
-| `urn:testtix:problem:event-has-no-batches`         | 409    | Publishing an event without a ticket batch                                                                                                                                          |
-| `urn:testtix:problem:event-already-started`        | 409    | Publishing an event whose `startsAt` has passed                                                                                                                                     |
-| `urn:testtix:problem:event-has-sales`              | 409    | Unpublishing or deleting an event with tickets sold or held (or, for deleting, with orders)                                                                                         |
-| `urn:testtix:problem:inventory-already-released`   | 409    | A batch lists a seat, or a whole section, that earlier batches already released (`errors` names each)                                                                               |
-| `urn:testtix:problem:ga-capacity-exceeded`         | 409    | A batch asks for more GA places than the section has left to release                                                                                                                |
-| `urn:testtix:problem:event-not-on-sale`            | 409    | [Holding tickets](#seat-maps-and-holds) before `salesOpenAt` or once the event has started; checking out once it is unpublished, cancelled or started; queueing once it has started |
-| `urn:testtix:problem:tickets-unavailable`          | 409    | A hold asks for a seat that is sold, held or not on sale, or for more GA places than are left. Extra members `unavailableSeatIds` and `gaShortfalls` say which                      |
-| `urn:testtix:problem:email-not-verified`           | 403    | [Checking out](#checkout-and-orders) before verifying your email address                                                                                                            |
-| `urn:testtix:problem:hold-expired`                 | 409    | Checking out a hold that has expired (or has no tickets left)                                                                                                                       |
-| `urn:testtix:problem:payment-provider-unavailable` | 503    | Checking out while the payment provider is down, slow or answering errors. The order is kept: retry the same request                                                                |
-| `urn:testtix:problem:webhook-signature-invalid`    | 400    | A [payment webhook](#payment-webhooks) without valid signature headers, with a signature that doesn't match, or with a timestamp outside the replay window                          |
-| `urn:testtix:problem:queue-required`               | 403    | The seat map or a hold of a [ticket drop](#ticket-drops-and-the-waiting-room) without a valid, unexpired admission token in `X-Admission-Token`                                     |
-| `urn:testtix:problem:no-waiting-room`              | 409    | Joining the queue of an event without a waiting room                                                                                                                                |
-| `urn:testtix:problem:rate-limited`                 | 429    | Too many requests in a [rate-limit group](#rate-limits). `Retry-After` gives the seconds to wait                                                                                    |
+| `type`                                             | Status | When                                                                                                                                                                                        |
+| -------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `about:blank`                                      | any    | Unknown route (404), malformed JSON (400), not logged in or session expired (401), missing or wrong `X-Test-Key` (401), logged in without the required role (403), 5xx                      |
+| `urn:testtix:problem:validation-error`             | 400    | Body, query or path parameters fail validation                                                                                                                                              |
+| `urn:testtix:problem:invalid-credentials`          | 401    | Login with a wrong email or password                                                                                                                                                        |
+| `urn:testtix:problem:csrf-token-invalid`           | 403    | A POST, PUT, PATCH or DELETE without a valid `X-CSRF-Token` header (see [CSRF](#csrf-tokens))                                                                                               |
+| `urn:testtix:problem:email-already-registered`     | 409    | Registering an email that already has an account (`errors[0].path` is `email`), or [changing your email](#changing-account-details) to one (`newEmail`, or no field errors when confirming) |
+| `urn:testtix:problem:verification-token-invalid`   | 400    | [Verifying an email](#email-verification) or confirming an [email change](#changing-account-details) with an unknown or malformed token, or one replaced by a newer email (or cancelled)    |
+| `urn:testtix:problem:verification-token-expired`   | 400    | Verifying an email or confirming an email change with an unused link past its expiry                                                                                                        |
+| `urn:testtix:problem:email-already-verified`       | 409    | Asking for a new verification email when the address is already verified                                                                                                                    |
+| `urn:testtix:problem:slug-taken`                   | 409    | Creating or renaming a venue or event with a `slug` that is taken (`errors[0].path` is `slug`)                                                                                              |
+| `urn:testtix:problem:venue-in-use`                 | 409    | Deleting a venue that an event uses                                                                                                                                                         |
+| `urn:testtix:problem:layout-locked`                | 409    | Replacing a venue's `sections`, or changing an event's `venueId`, after tickets were released                                                                                               |
+| `urn:testtix:problem:event-status-conflict`        | 409    | An [event action](#event-lifecycle) its status doesn't allow, e.g. publishing a published event or changing a cancelled one                                                                 |
+| `urn:testtix:problem:event-has-no-batches`         | 409    | Publishing an event without a ticket batch                                                                                                                                                  |
+| `urn:testtix:problem:event-already-started`        | 409    | Publishing an event whose `startsAt` has passed                                                                                                                                             |
+| `urn:testtix:problem:event-has-sales`              | 409    | Unpublishing or deleting an event with tickets sold or held (or, for deleting, with orders)                                                                                                 |
+| `urn:testtix:problem:inventory-already-released`   | 409    | A batch lists a seat, or a whole section, that earlier batches already released (`errors` names each)                                                                                       |
+| `urn:testtix:problem:ga-capacity-exceeded`         | 409    | A batch asks for more GA places than the section has left to release                                                                                                                        |
+| `urn:testtix:problem:event-not-on-sale`            | 409    | [Holding tickets](#seat-maps-and-holds) before `salesOpenAt` or once the event has started; checking out once it is unpublished, cancelled or started; queueing once it has started         |
+| `urn:testtix:problem:tickets-unavailable`          | 409    | A hold asks for a seat that is sold, held or not on sale, or for more GA places than are left. Extra members `unavailableSeatIds` and `gaShortfalls` say which                              |
+| `urn:testtix:problem:email-not-verified`           | 403    | [Checking out](#checkout-and-orders) before verifying your email address                                                                                                                    |
+| `urn:testtix:problem:hold-expired`                 | 409    | Checking out a hold that has expired (or has no tickets left)                                                                                                                               |
+| `urn:testtix:problem:payment-provider-unavailable` | 503    | Checking out while the payment provider is down, slow or answering errors. The order is kept: retry the same request                                                                        |
+| `urn:testtix:problem:webhook-signature-invalid`    | 400    | A [payment webhook](#payment-webhooks) without valid signature headers, with a signature that doesn't match, or with a timestamp outside the replay window                                  |
+| `urn:testtix:problem:queue-required`               | 403    | The seat map or a hold of a [ticket drop](#ticket-drops-and-the-waiting-room) without a valid, unexpired admission token in `X-Admission-Token`                                             |
+| `urn:testtix:problem:no-waiting-room`              | 409    | Joining the queue of an event without a waiting room                                                                                                                                        |
+| `urn:testtix:problem:current-password-wrong`       | 400    | [Changing your password or email](#changing-account-details) with a wrong `currentPassword` (`errors[0].path` is `currentPassword`)                                                         |
+| `urn:testtix:problem:account-locked`               | 403    | A [seeded account](#seeded-accounts) changing its password or email address                                                                                                                 |
+| `urn:testtix:problem:rate-limited`                 | 429    | Too many requests in a [rate-limit group](#rate-limits). `Retry-After` gives the seconds to wait                                                                                            |
 
 ## Rate limits
 
 The API limits how many requests a client sends, so one script can't take the shared demo down. Limits apply to **groups** of routes, each with its own budget, counted per client address in Redis (shared by every API instance):
 
-| Group                | Routes                                                                        | Counted per    | Default (env var)                                   |
-| -------------------- | ----------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
-| `default`            | Every route not listed below                                                  | client address | 600 per minute (`RATE_LIMIT_DEFAULT`)               |
-| `auth`               | `POST /auth/login`, `/auth/register` and `/auth/verify-email`, together       | client address | 20 per minute (`RATE_LIMIT_AUTH`)                   |
-| `testApi`            | The [test API](#test-mode) (`/__test/*`), **instead of** `default`            | client address | 300 per minute (`RATE_LIMIT_TEST_API`)              |
-| `verificationResend` | `POST /auth/verify-email/resend`                                              | user           | 3 per 15 minutes (`RATE_LIMIT_VERIFICATION_RESEND`) |
-| none                 | `GET /health`, `GET /health/ready`, `GET /metrics`, `POST /webhooks/payments` | –              | never limited                                       |
+| Group                | Routes                                                                                                                                                          | Counted per    | Default (env var)                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------- |
+| `default`            | Every route not listed below                                                                                                                                    | client address | 600 per minute (`RATE_LIMIT_DEFAULT`)               |
+| `auth`               | `POST /auth/login`, `/auth/register`, `/auth/verify-email`, `PUT /account/password`, `POST /account/email-change` and `/account/email-change/confirm`, together | client address | 20 per minute (`RATE_LIMIT_AUTH`)                   |
+| `testApi`            | The [test API](#test-mode) (`/__test/*`), **instead of** `default`                                                                                              | client address | 300 per minute (`RATE_LIMIT_TEST_API`)              |
+| `verificationResend` | `POST /auth/verify-email/resend` and `POST /account/email-change`, together                                                                                     | user           | 3 per 15 minutes (`RATE_LIMIT_VERIFICATION_RESEND`) |
+| none                 | `GET /health`, `GET /health/ready`, `GET /metrics`, `POST /webhooks/payments`                                                                                   | –              | never limited                                       |
 
 A request counts towards `default` and its other groups (a login uses up one of `default` and one of `auth`). Every request counts, also those that then fail: limits are checked first, before authentication, CSRF and validation, so 401s and 403s use up the budget too. The per-user resend limit is checked after authentication.
 
@@ -319,15 +321,21 @@ curl -s -H "X-Load-Test-Key: $LOAD_TEST_KEY" http://localhost:3000/events
 
 Accounts log in with email and password. A login session is a cookie; there are no bearer tokens.
 
-| Endpoint                         | Auth           | What it does                                                                                                                                  |
-| -------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /auth/csrf`                 | none           | Sets the CSRF cookie and returns its token: `{ "csrfToken": "…" }`                                                                            |
-| `POST /auth/register`            | CSRF           | `{ email, password, name }` → 201, creates a customer (email unverified), sends it a [verification email](#email-verification) and logs it in |
-| `POST /auth/login`               | CSRF           | `{ email, password }` → 200, logs in                                                                                                          |
-| `POST /auth/logout`              | CSRF           | 204. Ends the session and clears the cookie. Also 204 without a session, so it is safe to repeat                                              |
-| `GET /auth/me`                   | session        | 200 with the user and session, 401 without a valid session                                                                                    |
-| `POST /auth/verify-email`        | CSRF           | `{ token }` → 204, verifies the email address of the token's account (see [Email verification](#email-verification))                          |
-| `POST /auth/verify-email/resend` | session + CSRF | 204, emails the logged-in user a new verification link                                                                                        |
+| Endpoint                             | Auth           | What it does                                                                                                                                  |
+| ------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /auth/csrf`                     | none           | Sets the CSRF cookie and returns its token: `{ "csrfToken": "…" }`                                                                            |
+| `POST /auth/register`                | CSRF           | `{ email, password, name }` → 201, creates a customer (email unverified), sends it a [verification email](#email-verification) and logs it in |
+| `POST /auth/login`                   | CSRF           | `{ email, password }` → 200, logs in                                                                                                          |
+| `POST /auth/logout`                  | CSRF           | 204. Ends the session and clears the cookie. Also 204 without a session, so it is safe to repeat                                              |
+| `GET /auth/me`                       | session        | 200 with the user and session, 401 without a valid session                                                                                    |
+| `POST /auth/verify-email`            | CSRF           | `{ token }` → 204, verifies the email address of the token's account (see [Email verification](#email-verification))                          |
+| `POST /auth/verify-email/resend`     | session + CSRF | 204, emails the logged-in user a new verification link                                                                                        |
+| `GET /account`                       | session        | 200, the user plus `pendingEmailChange` and `credentialsLocked` (see [Changing account details](#changing-account-details))                   |
+| `PATCH /account`                     | session + CSRF | `{ name }` → 200, changes the name                                                                                                            |
+| `PUT /account/password`              | session + CSRF | `{ currentPassword, newPassword }` → 204, changes the password and ends the user's other sessions                                             |
+| `POST /account/email-change`         | session + CSRF | `{ newEmail, currentPassword }` → 200, emails a confirmation link to the new address                                                          |
+| `DELETE /account/email-change`       | session + CSRF | 204, cancels a pending email change                                                                                                           |
+| `POST /account/email-change/confirm` | CSRF           | `{ token }` → 204, makes the link's new address the account's email                                                                           |
 
 Register, login and `me` answer with the user and the session expiry:
 
@@ -379,6 +387,61 @@ curl -s -b "$jar" -c "$jar" -X POST http://localhost:3000/auth/logout -H "X-CSRF
 ```
 
 For API-based test setup, [`POST /__test/sessions`](#logging-in-through-the-test-api) skips all of this and returns a ready session.
+
+### Changing account details
+
+A logged-in user can change their name, password and email address (`/account` in the web app). The rules for names, passwords and emails are the same as for registering; unknown fields, such as `role` or `email` in `PATCH /account`, are a 400.
+
+`GET /account` answers with the user (the same fields as `user` in `GET /auth/me`) plus:
+
+- `pendingEmailChange`: `{ "email": "…", "expiresAt": "…" }` while an email change waits for its link to be opened, otherwise `null` (also once the link has expired).
+- `credentialsLocked`: `true` for the [seeded accounts](#seeded-accounts), whose passwords are public. They can change their name, but a password or email change is a 403 `account-locked`, so nobody can lock others out of a shared server. Test these flows with your own account.
+
+**Password.** `PUT /account/password` needs the current password: a wrong one is a 400 `current-password-wrong` with the field error on `currentPassword` (not a 401: the session is fine). A `newPassword` equal to the current one is a 400 `validation-error` on `newPassword`. On success, every **other** session of the user ends (their next request is a 401); the session making the change stays logged in. The user gets the notice **Your password was changed**.
+
+**Email address.** Changing the email takes two steps, so a typo can't take over someone else's address or lock you out:
+
+1. `POST /account/email-change` with `{ "newEmail": "…", "currentPassword": "…" }` → 200 with the account, `pendingEmailChange` set. It emails **Confirm your new email address** to the new address, with a link to `<WEB_BASE_URL>/confirm-email-change?token=<token>`. Nothing changes for logging in yet: the current address still works, the new one doesn't.
+2. `POST /account/email-change/confirm` with `{ "token": "…" }` → 204. Like [email verification](#email-verification), it needs a CSRF token but no session. The account's email is now the new address, **verified** (opening the link proves it), and the old address gets **Your email address was changed**. Sessions stay logged in. E-ticket emails sent from now on go to the new address, also for earlier orders.
+
+| Situation                                                  | Result                                                                                                |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `newEmail` is the current address                          | 400 `validation-error` on `newEmail`                                                                  |
+| `newEmail` belongs to another account                      | 409 `email-already-registered` on `newEmail`                                                          |
+| Wrong `currentPassword`                                    | 400 `current-password-wrong`, nothing is sent                                                         |
+| A second request before confirming                         | Replaces the first: only the newest link works (the older one is a 400 `verification-token-invalid`)  |
+| `DELETE /account/email-change`, then the link              | 400 `verification-token-invalid`. The delete is also a 204 with nothing pending                       |
+| The same link used again                                   | 204, no change                                                                                        |
+| The link after `EMAIL_VERIFICATION_TTL_HOURS` (default 24) | 400 `verification-token-expired`; the account keeps its address                                       |
+| Someone registered the new address between the two steps   | 409 `email-already-registered` (no field errors), the account keeps its address                       |
+| An unverified user confirms                                | The new address is verified; links of earlier verification emails (to the old address) stop working   |
+| The SMTP server is down                                    | The request is a 503 and nothing is pending. Notices are best effort: their changes happen regardless |
+
+Password and email-change requests count towards the `auth` [rate limit](#rate-limits) (they check a password), and email-change requests also towards the per-user `verificationResend` one (they send email).
+
+A complete email change for a user from the test API, reading the link from [Mailpit](#email):
+
+<!-- example: group=email-change -->
+
+```sh
+session=$(curl -s -X POST http://localhost:3000/__test/sessions \
+  -H 'Content-Type: application/json' -d '{"role":"CUSTOMER","password":"correct horse battery"}')
+cookie=$(echo "$session" | jq -r .cookie)
+csrf=$(echo "$session" | jq -r .csrfToken)
+new_email="new-$(echo "$session" | jq -r .user.email)"
+curl -s -X POST http://localhost:3000/account/email-change -H "Cookie: $cookie" -H "X-CSRF-Token: $csrf" \
+  -H 'Content-Type: application/json' \
+  -d "{\"newEmail\":\"$new_email\",\"currentPassword\":\"correct horse battery\"}" | jq .pendingEmailChange
+# The link in the email to the new address
+until id=$(curl -s -G http://localhost:8025/api/v1/search \
+  --data-urlencode "query=to:\"$new_email\" subject:\"Confirm your new email address\"" | jq -er '.messages[0].ID'); do
+  sleep 0.2
+done
+token=$(curl -s "http://localhost:8025/api/v1/message/$id" | jq -r .Text | grep -o 'token=[A-Za-z0-9_-]*' | head -1 | cut -d= -f2)
+curl -s -X POST http://localhost:3000/account/email-change/confirm -H "Cookie: $cookie" -H "X-CSRF-Token: $csrf" \
+  -H 'Content-Type: application/json' -d "{\"token\":\"$token\"}"
+curl -s http://localhost:3000/account -H "Cookie: $cookie" | jq '{email, emailVerified, pendingEmailChange}'
+```
 
 ## Public catalogue
 
@@ -1139,7 +1202,7 @@ The baseline has three [accounts](#seeded-accounts) and no holds or orders: ever
 | `customer@testtix.test`   | `TestTix-customer-1`   | `019b76da-a800-7599-864c-1d5467501b78` | `CUSTOMER` | yes            |
 | `unverified@testtix.test` | `TestTix-unverified-1` | `019b76da-a800-78a5-9bed-edb1c9007204` | `CUSTOMER` | no             |
 
-The web app's login page lists them too, each email and password with a copy button ("Copy admin email", "Copy admin password", …) that says "Copied the admin email." in the panel's status line. Copying never fills in the form. They are shared by everyone using the server: on a shared instance, prefer [`POST /__test/sessions`](#logging-in-through-the-test-api) or a registration with a unique email, so tests don't log each other out or change each other's data.
+The web app's login page lists them too, each email and password with a copy button ("Copy admin email", "Copy admin password", …) that says "Copied the admin email." in the panel's status line. Copying never fills in the form. They are shared by everyone using the server: on a shared instance, prefer [`POST /__test/sessions`](#logging-in-through-the-test-api) or a registration with a unique email, so tests don't log each other out or change each other's data. Seeded accounts can't change their password or email address (403 `account-locked`, see [Changing account details](#changing-account-details)).
 
 ### Venues
 

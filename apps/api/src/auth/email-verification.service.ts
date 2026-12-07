@@ -1,5 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
-
 import {
   HttpStatus,
   Inject,
@@ -17,9 +15,7 @@ import { PrismaService } from '../infra/prisma.service.js';
 import { uuidv7 } from '../infra/uuid.js';
 import { describeError } from '../logging/describe-error.js';
 import { MailService } from '../mail/mail.service.js';
-
-/** 32 random bytes, base64url-encoded without padding: the format of every issued token. */
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+import { hashToken, newToken, TOKEN_PATTERN } from './tokens.js';
 
 /** Path of the web app's verification landing page; the link adds `?token=…`. */
 export const VERIFY_EMAIL_PATH = '/verify-email';
@@ -51,7 +47,7 @@ export class EmailVerificationService {
    */
   async issue(userId: string, db: Db = this.prisma): Promise<string> {
     const now = await this.clock.now();
-    const token = randomBytes(32).toString('base64url');
+    const token = newToken();
     const fields = {
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + this.config.emailVerificationTtlMs),
@@ -161,10 +157,6 @@ function invalidToken(): ProblemException {
     'Invalid verification link',
     'This verification link is not valid. It may have been replaced by a newer one.',
   );
-}
-
-function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
 }
 
 /** `1 hour`, `24 hours`. */

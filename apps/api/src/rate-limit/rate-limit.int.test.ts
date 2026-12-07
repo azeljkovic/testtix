@@ -119,7 +119,7 @@ describe('rate limits', () => {
     expect((await http().post('/auth/register').send({})).status).toBe(403);
     const problem = expectRateLimited(await http().post('/auth/verify-email').send({}), 300);
     expect(problem.detail).toMatch(
-      /^Too many requests for logging in, registering and verifying email addresses: the limit is 2 per 5 minutes\./,
+      /^Too many requests for logging in, registering, verifying email addresses and changing passwords or email addresses: the limit is 2 per 5 minutes\./,
     );
     expectRateLimited(await login(), 300);
     // Other routes still have their default budget.
@@ -153,7 +153,7 @@ describe('rate limits', () => {
     expect(await statuses(2, () => resend(ada))).toEqual([204, 204]);
     const problem = expectRateLimited(await resend(ada), 900);
     expect(problem.detail).toMatch(
-      /^Too many requests for sending verification emails to this account: the limit is 2 per 15 minutes\./,
+      /^Too many requests for sending verification and email-change emails for this account: the limit is 2 per 15 minutes\./,
     );
     // Same address, another account: its own budget.
     expect((await resend(bob)).status).toBe(204);
