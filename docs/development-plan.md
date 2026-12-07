@@ -42,6 +42,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 | **M4 Checkout & tickets**          | C4.1–C4.5 | Pay through fake provider; order goes processing → confirmed; e-ticket (QR + PDF) in Mailpit |
 | **M5 Ticket drops**                | C5.1–C5.4 | Scheduled drop with waiting room; rate limits; drop scenarios seeded                         |
 | **M6 Ship v1.0**                   | C6.1–C6.5 | Images on GHCR, observability profile, hosted demo, v1.0 release triggering the tests repo   |
+| **M7 Account self-service**        | C7.1–C7.2 | Change name, password and email address (confirmed by a link to the new address)             |
 
 ---
 
@@ -421,6 +422,29 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 - Pass through security headers, error messages, edge-case review, dependency audit, a README polish and a full accessibility audit of the main flows. Then tag `v1.0.0`.
 - Also added: security headers on the web image (strict `'self'`-only CSP, `nosniff`, `DENY`, referrer and permissions policies, COOP, no `Server`), on every API response (`default-src 'none'` except Swagger UI) and HSTS on every demo host, checked by `pnpm full:check` and `pnpm demo:check`; `src/csp.ts` in the web app so React Aria's injected `<style>` and Zod's `new Function` probe stay inside the policy; a route error page ("Something went wrong") inside the layout; readable `page` / `pageSize` messages; `pnpm.overrides` for `effect` (high, via Prisma) and `glob` (moderate, via Testcontainers) and a CI `audit` job (`pnpm audit --audit-level high`); no `__Host-` cookie prefix (names stay a contract, see tech-stack C6.5 notes); a "Security headers" section in the testing guide; README status and a v1 summary.
 - Verified: unit and component tests, `pnpm full:check`, headless Chrome on the `full` profile with no CSP violations, and an axe-core audit (WCAG 2.2 AA + best practices) of every main page and state with no violations (Swagger UI aside; see tech-stack C6.5 notes). A `Release-As: 1.0.0` footer makes release-please's next release PR propose 1.0.0; merging it tags `v1.0.0`.
+
+---
+
+## M7 — Account self-service (post v1)
+
+| ID   | Chunk                 | Depends on |
+| ---- | --------------------- | ---------- |
+| C7.1 | Account API           | —          |
+| C7.2 | Web: account settings | C7.1       |
+
+**C7.1 Account API**
+
+- `GET /account` (user, `pendingEmailChange`, `credentialsLocked`), `PATCH /account` (name), `PUT /account/password` (current password required; ends the user's other sessions; notice email), `POST` / `DELETE /account/email-change` and public `POST /account/email-change/confirm`.
+- Email changes stay pending until the link sent to the new address is opened (table `email_change_requests`, one per user, replaced by a new request); the old address stays the login until then. Confirming makes the new address the verified email and tells the old address.
+- Seeded accounts can change their name but not their password or email (403 `account-locked`), so the shared demo can't be locked out.
+- New problem codes `current-password-wrong` and `account-locked`; link errors reuse the verification codes; rate limits reuse the `auth` and `verificationResend` groups.
+- Verify: integration tests for each rule (wrong password, session revocation, pending state, link replaced, cancelled, expired with the test clock, address taken before and during confirmation, unverified users, seeded accounts, SMTP down), and a testing-guide example that runs the email change end to end through Mailpit.
+
+**C7.2 Web: account settings**
+
+- `/account` gets forms for the name, the email address (with the pending change and "Cancel change") and the password (with a confirmation field); seeded accounts see why they can't change their email or password. A landing page `/confirm-email-change?token=…` confirms the change.
+- The header's account menu shows a new name at once.
+- Verify: component tests (MSW) for each form's validation, server errors on their fields, success and the locked state; the landing page's outcomes; axe checks; a manual run against the real API and Mailpit.
 
 ---
 

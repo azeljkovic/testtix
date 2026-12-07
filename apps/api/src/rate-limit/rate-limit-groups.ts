@@ -29,13 +29,14 @@ export const RATE_LIMIT_GROUPS = {
   default: { scope: 'client', covers: 'the API', replacesDefault: false },
   auth: {
     scope: 'client',
-    covers: 'logging in, registering and verifying email addresses',
+    covers:
+      'logging in, registering, verifying email addresses and changing passwords or email addresses',
     replacesDefault: false,
   },
   testApi: { scope: 'client', covers: 'the test API', replacesDefault: true },
   verificationResend: {
     scope: 'user',
-    covers: 'sending verification emails to this account',
+    covers: 'sending verification and email-change emails for this account',
     replacesDefault: false,
   },
 } as const satisfies Record<keyof AppConfig['rateLimit']['groups'], RateLimitGroupDefinition>;

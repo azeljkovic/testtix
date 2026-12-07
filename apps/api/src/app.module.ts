@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
+import { AccountModule } from './account/account.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ClockModule } from './clock/clock.module.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -38,6 +39,7 @@ export class AppModule {
         RateLimitModule,
         // Registers the global auth and CSRF guards: every route needs a session unless @Public().
         AuthModule,
+        AccountModule,
         HealthModule,
         MetricsModule,
         VenuesModule,

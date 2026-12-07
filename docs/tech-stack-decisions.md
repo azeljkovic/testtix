@@ -370,6 +370,16 @@ Order lifecycle: `PENDING_PAYMENT → PROCESSING → CONFIRMED | FAILED | EXPIRE
 - The baseline seed has three accounts (admin, customer, unverified customer). Their argon2 hashes are constants with a fixed salt, so the seed stays deterministic; a unit test checks each matches its documented password.
 - Login, registration and email verification share the `auth` rate-limit group, and verification resends have a per-user limit (C5.3, see §6).
 
+**Implementation notes (C7.1, account changes)**
+
+- `AccountModule` (`src/account/`) serves `/account`: `GET`, `PATCH` (name only), `PUT /account/password`, and the email change (`POST` / `DELETE /account/email-change`, public `POST /account/email-change/confirm`). `GET /account` is separate from `GET /auth/me`, so the per-request session lookup stays unchanged.
+- An email change is pending until the link sent to the new address is opened: the old address stays the login and stays verified, so a typo can't lock anyone out, and a pending address isn't claimed (the unique index decides on confirmation, 409 when someone took it meanwhile). Requests live in their own table `email_change_requests` (one per user, replaced by a new request, `used_at` for idempotent second clicks), not in `email_verification_tokens`, so a verification resend and an email change don't replace each other's links. Confirming marks the new address verified and deletes the user's verification token.
+- The link reuses `EMAIL_VERIFICATION_TTL_HOURS` and the `verification-token-invalid` / `-expired` problem types (with email-change wording in `detail`), so there is no new env var or link error code. New codes: `CURRENT_PASSWORD_WRONG` (400, not 401, which clients read as "logged out") and `ACCOUNT_LOCKED`.
+- Password and email changes need the current password. A password change ends the user's other sessions in the same transaction; the current session stays.
+- Seeded accounts (`isSeededUser()`, by their stable seed IDs) can't change their password or email (403 `account-locked`) in every environment: their passwords are public on the login page, so on the shared demo anyone could otherwise lock everyone out until the nightly reset. One rule everywhere keeps local runs, CI and the demo alike.
+- Notices (`password-changed`, `email-changed` to the old address) are best effort, like the registration email: the change has happened either way. The confirmation link must arrive, so a failed send is a 503 and leaves nothing pending.
+- Token helpers (`newToken()`, `hashToken()`, `TOKEN_PATTERN`) moved to `src/auth/tokens.ts`, shared by sessions, verification and email-change links.
+
 ---
 
 ## 4. Testability features

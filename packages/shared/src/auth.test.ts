@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ChangePasswordRequestSchema,
+  ConfirmEmailChangeRequestSchema,
   EmailSchema,
   LoginRequestSchema,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   RegisterRequestSchema,
+  RequestEmailChangeRequestSchema,
+  UpdateAccountRequestSchema,
   VERIFICATION_TOKEN_MAX_LENGTH,
   VerifyEmailRequestSchema,
 } from './auth.js';
@@ -107,5 +111,80 @@ describe('validation messages', () => {
       'Enter a valid email address',
       'Enter your password',
     ]);
+  });
+});
+
+describe('UpdateAccountRequestSchema', () => {
+  it('trims the name', () => {
+    expect(UpdateAccountRequestSchema.parse({ name: '  Ada  ' })).toEqual({ name: 'Ada' });
+  });
+
+  it.each([
+    ['a blank name', { name: ' ' }],
+    ['no name', {}],
+    ['an email', { name: 'Ada', email: 'ada@example.com' }],
+    ['a role', { name: 'Ada', role: 'ADMIN' }],
+  ])('rejects %s', (_case, body) => {
+    expect(UpdateAccountRequestSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('ChangePasswordRequestSchema', () => {
+  const valid = { currentPassword: 'old', newPassword: 'p'.repeat(PASSWORD_MIN_LENGTH) };
+
+  it('accepts any current password and a valid new one', () => {
+    expect(ChangePasswordRequestSchema.parse(valid)).toEqual(valid);
+  });
+
+  it.each([
+    ['an empty current password', { currentPassword: '' }],
+    ['a short new password', { newPassword: 'p'.repeat(PASSWORD_MIN_LENGTH - 1) }],
+    ['a long new password', { newPassword: 'p'.repeat(PASSWORD_MAX_LENGTH + 1) }],
+    ['an unknown field', { userId: 'x' }],
+  ])('rejects %s', (_case, override) => {
+    expect(ChangePasswordRequestSchema.safeParse({ ...valid, ...override }).success).toBe(false);
+  });
+
+  it('rejects a new password equal to the current one, on newPassword', () => {
+    const password = 'same-password';
+    const result = ChangePasswordRequestSchema.safeParse({
+      currentPassword: password,
+      newPassword: password,
+    });
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ['newPassword'],
+        message: 'Choose a password different from your current one',
+      }),
+    ]);
+  });
+});
+
+describe('RequestEmailChangeRequestSchema', () => {
+  it('normalises the new email', () => {
+    expect(
+      RequestEmailChangeRequestSchema.parse({
+        newEmail: ' New@Example.com ',
+        currentPassword: 'x',
+      }),
+    ).toEqual({ newEmail: 'new@example.com', currentPassword: 'x' });
+  });
+
+  it.each([
+    ['an invalid email', { newEmail: 'nope', currentPassword: 'x' }],
+    ['no password', { newEmail: 'a@example.com', currentPassword: '' }],
+  ])('rejects %s', (_case, body) => {
+    expect(RequestEmailChangeRequestSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('ConfirmEmailChangeRequestSchema', () => {
+  it('rejects an empty or overlong token', () => {
+    expect(ConfirmEmailChangeRequestSchema.safeParse({ token: '' }).success).toBe(false);
+    expect(
+      ConfirmEmailChangeRequestSchema.safeParse({
+        token: 't'.repeat(VERIFICATION_TOKEN_MAX_LENGTH + 1),
+      }).success,
+    ).toBe(false);
   });
 });

@@ -89,12 +89,18 @@ export class AuthService {
   }
 }
 
-export function emailAlreadyRegistered(): ProblemException {
+/**
+ * 409 `email-already-registered`, with a field error on `path` (the request's email field), or
+ * none when the request has no such field (`null`).
+ */
+export function emailAlreadyRegistered(path: string | null = 'email'): ProblemException {
   return new ProblemException(
     'EMAIL_ALREADY_REGISTERED',
     409,
     'Email already registered',
     'An account with this email address already exists.',
-    [{ path: 'email', code: 'email_taken', message: 'An account with this email already exists' }],
+    path === null
+      ? []
+      : [{ path, code: 'email_taken', message: 'An account with this email already exists' }],
   );
 }

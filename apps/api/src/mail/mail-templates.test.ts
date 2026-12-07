@@ -128,3 +128,31 @@ describe('MailRenderer (template files)', () => {
     ).toThrow();
   });
 });
+
+describe('MailRenderer: account emails', () => {
+  const renderer = new MailRenderer();
+
+  it('renders the email change link with the current address', () => {
+    const mail = renderer.render('confirm-email-change', {
+      name: 'Ada',
+      currentEmail: 'ada@example.com',
+      confirmUrl: 'https://shop.example.com/confirm-email-change?token=abc',
+      expiresIn: '24 hours',
+    });
+    expect(mail.subject).toBe('Confirm your new email address');
+    expect(mail.text).toContain('instead of ada@example.com');
+    expect(mail.text).toContain('\nhttps://shop.example.com/confirm-email-change?token=abc\n');
+    expect(mail.html).toContain(
+      'href="https://shop.example.com/confirm-email-change?token&#x3D;abc"',
+    );
+  });
+
+  it('renders the notices', () => {
+    expect(
+      renderer.render('email-changed', { name: 'Ada', newEmail: 'new@example.com' }).text,
+    ).toContain('Your TestTix account now uses new@example.com.');
+    const password = renderer.render('password-changed', { name: 'Ada' });
+    expect(password.subject).toBe('Your password was changed');
+    expect(password.html).toContain('Hi Ada,');
+  });
+});

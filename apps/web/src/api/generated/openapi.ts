@@ -144,6 +144,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The logged-in user's account
+         * @description The user, any pending email change, and whether the email and password can be changed.
+         */
+        get: operations["AccountController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change your name
+         * @description The email address and password have their own endpoints; other fields are a 400.
+         */
+        patch: operations["AccountController_update"];
+        trace?: never;
+    };
+    "/account/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change your password
+         * @description Ends every other session of the user; this one stays logged in. Emails the user a notice. 400 `current-password-wrong` when `currentPassword` is wrong. 403 `account-locked` for seeded test accounts, which can't change their email or password.
+         */
+        put: operations["AccountController_changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/email-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change your email address
+         * @description Emails a confirmation link (`/confirm-email-change?token=…` on the web app) to `newEmail` and replaces any earlier request, whose link stops working. The email address changes only when the link is opened (`POST /account/email-change/confirm`); until then the user keeps logging in with the current one. 400 `validation-error` when `newEmail` is the current address. 400 `current-password-wrong` when `currentPassword` is wrong. 409 `email-already-registered` when another account uses `newEmail`. 403 `account-locked` for seeded test accounts, which can't change their email or password. 503 when the email can't be sent.
+         */
+        post: operations["AccountController_requestEmailChange"];
+        /**
+         * Cancel a pending email change
+         * @description Its link stops working. Succeeds without a pending change too.
+         */
+        delete: operations["AccountController_cancelEmailChange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/email-change/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an email change
+         * @description Takes the token from the link in the email-change email and makes its address the account's (verified) email. The old address gets a notice. Needs no session: the link may be opened in another browser. Using a link again succeeds without changes. 400 `verification-token-invalid` for an unknown token or one replaced by a newer request or cancelled; 400 `verification-token-expired` for an unused link past its expiry; 409 `email-already-registered` when another account took the address in the meantime.
+         */
+        post: operations["AccountController_confirmEmailChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -963,6 +1051,56 @@ export interface components {
         };
         VerifyEmailRequestDto: {
             /** @description The `token` query parameter of the link in the verification email */
+            token: string;
+        };
+        AccountDetails_Output: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            name: string;
+            role: components["schemas"]["Role_Output"];
+            /** @description Unverified users can log in but not check out */
+            emailVerified: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description An email change waiting for its link to be opened; null when there is none (or it expired) */
+            pendingEmailChange: {
+                /**
+                 * Format: email
+                 * @description The address the confirmation link was sent to
+                 */
+                email: string;
+                /**
+                 * Format: date-time
+                 * @description When the link stops working (server clock)
+                 */
+                expiresAt: string;
+            } | null;
+            /** @description Seeded test accounts can't change their email or password (403 `account-locked`); their name they can */
+            credentialsLocked: boolean;
+        };
+        UpdateAccountRequestDto: {
+            /** @description Display name. Surrounding spaces are removed. */
+            name: string;
+        };
+        ChangePasswordRequestDto: {
+            /** @description The account's current password */
+            currentPassword: string;
+            /** @description 8–128 characters, used exactly as typed */
+            newPassword: string;
+        };
+        RequestEmailChangeRequestDto: {
+            /**
+             * Format: email
+             * @description The new email address. It replaces the current one once the link sent to it is opened.
+             */
+            newEmail: string;
+            /** @description The account's current password */
+            currentPassword: string;
+        };
+        ConfirmEmailChangeRequestDto: {
+            /** @description The `token` query parameter of the link in the email-change email */
             token: string;
         };
         LivenessDto_Output: {
@@ -2484,6 +2622,361 @@ export interface operations {
                 };
             };
             /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDetails_Output"];
+                };
+            };
+            /** @description No session cookie, or the session has expired or was ended. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAccountRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The updated account. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDetails_Output"];
+                };
+            };
+            /** @description No session cookie, or the session has expired or was ended. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_changePassword: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The password is changed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No session cookie, or the session has expired or was ended. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `auth` (per client address, `RATE_LIMIT_AUTH`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_requestEmailChange: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestEmailChangeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The account, with the pending change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountDetails_Output"];
+                };
+            };
+            /** @description No session cookie, or the session has expired or was ended. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `auth` (per client address, `RATE_LIMIT_AUTH`) and `verificationResend` (per user, `RATE_LIMIT_VERIFICATION_RESEND`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_cancelEmailChange: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No email change is pending. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No session cookie, or the session has expired or was ended. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AccountController_confirmEmailChange: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmEmailChangeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The email address is changed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `auth` (per client address, `RATE_LIMIT_AUTH`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
             429: {
                 headers: {
                     /** @description Seconds until the limit resets. */
