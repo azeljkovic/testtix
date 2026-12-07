@@ -28,7 +28,7 @@ import { describeError } from '../logging/describe-error.js';
 import type { MailTemplateData } from '../mail/mail-templates.js';
 import { MailService } from '../mail/mail.service.js';
 import { type AccountDetails, toAccountDetails } from './account.schemas.js';
-import { isSeededUser } from './locked-accounts.js';
+import { assertCredentialsUnlocked, isSeededUser } from './locked-accounts.js';
 
 /** Path of the web app's email-change landing page; the link adds `?token=…`. */
 export const CONFIRM_EMAIL_CHANGE_PATH = '/confirm-email-change';
@@ -88,7 +88,10 @@ export class AccountService {
         where: { userId: user.id, id: { not: session.sessionId } },
       }),
     ]);
-    await this.sendNotice(user.id, user.email, 'password-changed', { name: user.name });
+    await this.sendNotice(user.id, user.email, 'password-changed', {
+      name: user.name,
+      byResetLink: false,
+    });
   }
 
   /**
@@ -242,16 +245,6 @@ export class AccountService {
       this.logger.error(`Notice ${template} to user ${userId} not sent: ${describeError(err)}`);
     }
   }
-}
-
-function assertCredentialsUnlocked(user: User): void {
-  if (!isSeededUser(user.id)) return;
-  throw new ProblemException(
-    'ACCOUNT_LOCKED',
-    HttpStatus.FORBIDDEN,
-    'Account locked',
-    "Seeded test accounts can't change their email address or password. Register an account of your own to try this.",
-  );
 }
 
 function invalidLink(): ProblemException {

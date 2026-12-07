@@ -124,6 +124,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a password-reset email
+         * @description Emails a link (`/reset-password?token=…` on the web app) to the account using `email`, replacing the link of any earlier request. Always a 202 with no body, whether or not an account uses the address, and the email is sent after the response, so neither tells anyone which addresses have accounts. Seeded test accounts get an email explaining that their password can't change instead of a link. A logged-in session is neither needed nor changed. 429 `rate-limited` after too many requests from this client (`RATE_LIMIT_PASSWORD_RESET`, default 5 per 15 minutes).
+         */
+        post: operations["AuthController_requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with a reset link
+         * @description Takes the token from the link in the password-reset email and sets `newPassword`. Every session of the account ends, including the one the request came with, if any (its `testtix_session` cookie is cleared): log in again with the new password. The email address counts as verified (the link proves it), a pending email change is cancelled, and the user gets a notice. Each link works once. 400 `verification-token-invalid` for an unknown token, one replaced by a newer request or one already used; 400 `verification-token-expired` past its expiry (`PASSWORD_RESET_TTL_MINUTES`); 400 `validation-error` for a password outside the length rules.
+         */
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/me": {
         parameters: {
             query?: never;
@@ -1052,6 +1092,19 @@ export interface components {
         VerifyEmailRequestDto: {
             /** @description The `token` query parameter of the link in the verification email */
             token: string;
+        };
+        RequestPasswordResetRequestDto: {
+            /**
+             * Format: email
+             * @description The account's email address. The answer is the same whether or not an account uses it.
+             */
+            email: string;
+        };
+        ResetPasswordRequestDto: {
+            /** @description The `token` query parameter of the link in the password-reset email */
+            token: string;
+            /** @description 8–128 characters, used exactly as typed */
+            newPassword: string;
         };
         AccountDetails_Output: {
             /** Format: uuid */
@@ -2573,6 +2626,114 @@ export interface operations {
                 };
             };
             /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `verificationResend` (per user, `RATE_LIMIT_VERIFICATION_RESEND`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AuthController_requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestPasswordResetRequestDto"];
+            };
+        };
+        responses: {
+            /** @description If an account uses the address, an email is on its way. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `auth` (per client address, `RATE_LIMIT_AUTH`) and `passwordReset` (per client address, `RATE_LIMIT_PASSWORD_RESET`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
+            429: {
+                headers: {
+                    /** @description Seconds until the limit resets. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Error. The body is an RFC 9457 problem details object. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The CSRF token from `GET /auth/csrf`. Must equal the `testtix_csrf` cookie, which must be sent too. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The password is changed and every session has ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The `X-CSRF-Token` header is missing or doesn't match the `testtix_csrf` cookie (type `csrf-token-invalid`). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Rate limited (type `rate-limited`): too many requests in the rate-limit group `default` (per client address, `RATE_LIMIT_DEFAULT`) and `auth` (per client address, `RATE_LIMIT_AUTH`). Wait `Retry-After` seconds. Requests with the server's `X-Load-Test-Key` skip every limit. */
             429: {
                 headers: {
                     /** @description Seconds until the limit resets. */

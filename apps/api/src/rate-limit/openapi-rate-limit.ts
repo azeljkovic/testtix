@@ -1,7 +1,12 @@
 import type { OpenAPIObject, OperationObject } from '@nestjs/swagger';
 import { LOAD_TEST_KEY_HEADER, PROBLEM_CONTENT_TYPE } from '@testtix/shared';
 
-import { effectiveGroups, isRateLimitGroup, type RateLimitGroup } from './rate-limit-groups.js';
+import {
+  effectiveGroups,
+  isRateLimitGroup,
+  RATE_LIMIT_GROUPS,
+  type RateLimitGroup,
+} from './rate-limit-groups.js';
 import { NO_RATE_LIMIT_EXTENSION, RATE_LIMIT_GROUPS_EXTENSION } from './no-rate-limit.decorator.js';
 
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'] as const;
@@ -12,12 +17,13 @@ const GROUP_ENV: Record<RateLimitGroup, string> = {
   auth: 'RATE_LIMIT_AUTH',
   testApi: 'RATE_LIMIT_TEST_API',
   verificationResend: 'RATE_LIMIT_VERIFICATION_RESEND',
+  passwordReset: 'RATE_LIMIT_PASSWORD_RESET',
 };
 
 function describeGroups(groups: readonly RateLimitGroup[]): string {
   return groups
     .map((group) =>
-      group === 'verificationResend'
+      RATE_LIMIT_GROUPS[group].scope === 'user'
         ? `\`${group}\` (per user, \`${GROUP_ENV[group]}\`)`
         : `\`${group}\` (per client address, \`${GROUP_ENV[group]}\`)`,
     )

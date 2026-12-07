@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
-import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE } from '@testtix/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ZodResponse } from 'nestjs-zod';
@@ -13,11 +13,14 @@ import {
   CsrfTokenDto,
   LoginRequestDto,
   RegisterRequestDto,
+  RequestPasswordResetRequestDto,
+  ResetPasswordRequestDto,
   toAuthSession,
   VerifyEmailRequestDto,
 } from './auth.schemas.js';
 import { AuthService, type LoggedIn } from './auth.service.js';
 import { EmailVerificationService, VERIFY_EMAIL_PATH } from './email-verification.service.js';
+import { PasswordResetService, RESET_PASSWORD_PATH } from './password-reset.service.js';
 import { type AuthenticatedSession, SessionService } from './session.service.js';
 
 // Every response carries per-user data or fresh tokens, so each one is `Cache-Control: no-store`.
@@ -31,6 +34,7 @@ export class AuthController {
     private readonly cookies: AuthCookies,
     private readonly sessions: SessionService,
     private readonly verification: EmailVerificationService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Get('csrf')
@@ -119,6 +123,37 @@ export class AuthController {
   @ApiNoContentResponse({ description: 'The email has been sent.' })
   async resendVerification(@CurrentUser() user: User): Promise<void> {
     await this.verification.resend(user);
+  }
+
+  @Post('password-reset')
+  @Public()
+  @RateLimit('auth', 'passwordReset')
+  @HttpCode(202)
+  @ApiOperation({
+    summary: 'Ask for a password-reset email',
+    description: `Emails a link (\`${RESET_PASSWORD_PATH}?token=…\` on the web app) to the account using \`email\`, replacing the link of any earlier request. Always a 202 with no body, whether or not an account uses the address, and the email is sent after the response, so neither tells anyone which addresses have accounts. Seeded test accounts get an email explaining that their password can't change instead of a link. A logged-in session is neither needed nor changed. 429 \`rate-limited\` after too many requests from this client (\`RATE_LIMIT_PASSWORD_RESET\`, default 5 per 15 minutes).`,
+  })
+  @ApiAcceptedResponse({ description: 'If an account uses the address, an email is on its way.' })
+  async requestPasswordReset(@Body() body: RequestPasswordResetRequestDto): Promise<void> {
+    await this.passwordReset.request(body.email);
+  }
+
+  @Post('password-reset/confirm')
+  @Public()
+  @RateLimit('auth')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Set a new password with a reset link',
+    description: `Takes the token from the link in the password-reset email and sets \`newPassword\`. Every session of the account ends, including the one the request came with, if any (its \`${SESSION_COOKIE}\` cookie is cleared): log in again with the new password. The email address counts as verified (the link proves it), a pending email change is cancelled, and the user gets a notice. Each link works once. 400 \`verification-token-invalid\` for an unknown token, one replaced by a newer request or one already used; 400 \`verification-token-expired\` past its expiry (\`PASSWORD_RESET_TTL_MINUTES\`); 400 \`validation-error\` for a password outside the length rules.`,
+  })
+  @ApiNoContentResponse({ description: 'The password is changed and every session has ended.' })
+  async resetPassword(
+    @Body() body: ResetPasswordRequestDto,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<void> {
+    await this.passwordReset.reset(body.token, body.newPassword);
+    // The request's own session, if any, has ended with the others.
+    this.cookies.clearSession(reply);
   }
 
   @Get('me')

@@ -42,7 +42,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 | **M4 Checkout & tickets**          | C4.1–C4.5 | Pay through fake provider; order goes processing → confirmed; e-ticket (QR + PDF) in Mailpit |
 | **M5 Ticket drops**                | C5.1–C5.4 | Scheduled drop with waiting room; rate limits; drop scenarios seeded                         |
 | **M6 Ship v1.0**                   | C6.1–C6.5 | Images on GHCR, observability profile, hosted demo, v1.0 release triggering the tests repo   |
-| **M7 Account self-service**        | C7.1–C7.2 | Change name, password and email address (confirmed by a link to the new address)             |
+| **M7 Account self-service**        | C7.1–C7.4 | Change name, password and email address; reset a forgotten password by email link            |
 
 ---
 
@@ -431,6 +431,8 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 | ---- | --------------------- | ---------- |
 | C7.1 | Account API           | —          |
 | C7.2 | Web: account settings | C7.1       |
+| C7.3 | Password reset API    | C7.1       |
+| C7.4 | Web: password reset   | C7.3       |
 
 **C7.1 Account API**
 
@@ -446,6 +448,20 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 - The header's account menu shows a new name at once.
 - Verify: component tests (MSW) for each form's validation, server errors on their fields, success and the locked state; the landing page's outcomes; axe checks; a manual run against the real API and Mailpit.
 - Also added: the account page loads `GET /account` (skeleton, error with "Try again"); a confirmation field for the new password, checked in the browser only; "Email address already in use" on the landing page when someone registered the address before the link was opened; `LinkResult` shared by both email landing pages; an "Account settings" section in the testing guide.
+
+**C7.3 Password reset API**
+
+- Public `POST /auth/password-reset` (`{ email }`, always 202, email sent after the response so it doesn't reveal which addresses have accounts) and `POST /auth/password-reset/confirm` (`{ token, newPassword }`, 204).
+- Links in a new table `password_reset_tokens` (one per user, replaced by a new request), single use, expiring after `PASSWORD_RESET_TTL_MINUTES` (default 60) on the server clock; errors reuse `verification-token-invalid` / `-expired`.
+- Confirming ends every session of the account, verifies an unverified email, cancels a pending email change and sends the `password-changed` notice. Seeded accounts get an email explaining why there is no link; accounts nobody can log in as (scenario buyers) get nothing.
+- Rate limits: both routes in `auth`, the request also in a new client-scoped group `passwordReset` (`RATE_LIMIT_PASSWORD_RESET`, default `5/15m`).
+- Verify: integration tests for each rule (unknown, seeded and scenario-buyer addresses, replaced, used, concurrently used and expired links, sessions ended, verification and pending email change, validation, rate limit, SMTP down), and a testing-guide example that runs the reset end to end through Mailpit.
+
+**C7.4 Web: password reset**
+
+- `/forgot-password` (email, then "If an account uses …, we've sent a link") and `/reset-password?token=…` (new password with a confirmation field; outcomes for missing, expired and invalid links, each linking back to `/forgot-password`). On success, the login page with a "Your password is reset" notice.
+- The login page links "Forgot your password?".
+- Verify: component tests (MSW) for both pages' validation, server errors, success and link outcomes, the login link and notice; axe checks; a manual run against the real API and Mailpit, including an expired link with the test clock.
 
 ---
 

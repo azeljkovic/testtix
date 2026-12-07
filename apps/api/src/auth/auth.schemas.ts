@@ -2,6 +2,8 @@ import {
   CSRF_HEADER,
   LoginRequestSchema,
   RegisterRequestSchema,
+  RequestPasswordResetRequestSchema,
+  ResetPasswordRequestSchema,
   RoleSchema,
   VerifyEmailRequestSchema,
 } from '@testtix/shared';
@@ -61,5 +63,9 @@ export function toAuthSession(user: User, expiresAt: Date): AuthSession {
 export class RegisterRequestDto extends createZodDto(RegisterRequestSchema) {}
 export class LoginRequestDto extends createZodDto(LoginRequestSchema) {}
 export class VerifyEmailRequestDto extends createZodDto(VerifyEmailRequestSchema) {}
+export class RequestPasswordResetRequestDto extends createZodDto(
+  RequestPasswordResetRequestSchema,
+) {}
+export class ResetPasswordRequestDto extends createZodDto(ResetPasswordRequestSchema) {}
 export class AuthSessionDto extends createZodDto(AuthSessionSchema) {}
 export class CsrfTokenDto extends createZodDto(CsrfTokenSchema) {}

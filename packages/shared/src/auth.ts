@@ -106,6 +106,23 @@ export const ConfirmEmailChangeRequestSchema = z.strictObject({
     .describe('The `token` query parameter of the link in the email-change email'),
 });
 
+/** `POST /auth/password-reset`: ask for a reset link (C7.3). */
+export const RequestPasswordResetRequestSchema = z.strictObject({
+  email: EmailSchema.describe(
+    "The account's email address. The answer is the same whether or not an account uses it.",
+  ),
+});
+
+/** `POST /auth/password-reset/confirm`: set a new password with the link's token (C7.3). */
+export const ResetPasswordRequestSchema = z.strictObject({
+  token: z
+    .string()
+    .min(1)
+    .max(VERIFICATION_TOKEN_MAX_LENGTH)
+    .describe('The `token` query parameter of the link in the password-reset email'),
+  newPassword: NewPasswordSchema,
+});
+
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequestSchema>;
@@ -113,3 +130,5 @@ export type UpdateAccountRequest = z.infer<typeof UpdateAccountRequestSchema>;
 export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
 export type RequestEmailChangeRequest = z.infer<typeof RequestEmailChangeRequestSchema>;
 export type ConfirmEmailChangeRequest = z.infer<typeof ConfirmEmailChangeRequestSchema>;
+export type RequestPasswordResetRequest = z.infer<typeof RequestPasswordResetRequestSchema>;
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;

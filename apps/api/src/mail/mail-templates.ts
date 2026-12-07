@@ -22,7 +22,12 @@ export interface MailTemplateData {
   };
   /** Sent to the old address once an email change is confirmed. */
   'email-changed': { name: string; newEmail: string };
-  'password-changed': { name: string };
+  /** After a password change (C7.1) or a reset by link (C7.3, `byResetLink`). */
+  'password-changed': { name: string; byResetLink: boolean };
+  /** The password-reset link (C7.3). */
+  'reset-password': { name: string; resetUrl: string; expiresIn: string };
+  /** Sent instead of a reset link to a seeded account, whose password can't change (C7.3). */
+  'password-reset-unavailable': { name: string; loginUrl: string };
   /** The order confirmation, which carries the e-tickets (C4.4). */
   'order-confirmed': {
     name: string;
@@ -47,6 +52,8 @@ const SUBJECTS: Subjects = {
   'confirm-email-change': () => 'Confirm your new email address',
   'email-changed': () => 'Your email address was changed',
   'password-changed': () => 'Your password was changed',
+  'reset-password': () => 'Reset your password',
+  'password-reset-unavailable': () => "Your password can't be reset",
   'order-confirmed': (data) => `Your tickets for ${data.eventTitle}`,
 };
 
