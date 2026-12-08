@@ -88,7 +88,8 @@ jobs:
           LOAD_TEST_KEY: ${{ secrets.LOAD_TEST_KEY }}
           PAYMENTS_API_KEY: ${{ secrets.PAYMENTS_API_KEY }}
           PAYMENTS_WEBHOOK_SECRET: ${{ secrets.PAYMENTS_WEBHOOK_SECRET }}
-          MAILPIT_UI_AUTH: ${{ secrets.MAILPIT_UI_AUTH }}
+          # Public: the About page shows it (DEMO_MAILPIT_LOGIN in apps/web/src/app/links.ts).
+          MAILPIT_UI_AUTH: testtix:testtix
         run: |
           umask 077
           cat > demo.env <<EOF
@@ -132,7 +133,8 @@ jobs:
 
       - name: Smoke test
         env:
-          MAILPIT_UI_AUTH: ${{ secrets.MAILPIT_UI_AUTH }}
+          # Public: the About page shows it (DEMO_MAILPIT_LOGIN in apps/web/src/app/links.ts).
+          MAILPIT_UI_AUTH: testtix:testtix
           LOAD_TEST_KEY: ${{ secrets.LOAD_TEST_KEY }}
         run: bash docker/demo-smoke-test.sh
 

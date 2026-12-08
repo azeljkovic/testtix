@@ -49,6 +49,16 @@ describe('about page', () => {
 
     expect(main.getByRole('link', { name: 'log-in page' })).toHaveAttribute('href', '/login');
     expect(main.getByRole('link', { name: 'OpenAPI spec' })).toHaveAttribute('href', OPENAPI_PATH);
+    // Tests run on http://localhost:3000: the local Mailpit (no login) and API.
+    expect(main.getByRole('link', { name: 'Mailpit' })).toHaveAttribute(
+      'href',
+      'http://localhost:8025/',
+    );
+    expect(main.getByText(/It needs no login/)).toBeInTheDocument();
+    expect(main.getByRole('link', { name: 'Swagger UI' })).toHaveAttribute(
+      'href',
+      'http://localhost:3000/docs',
+    );
     expect(main.getByRole('link', { name: 'test mode' })).toHaveAttribute(
       'href',
       `${GUIDE}#test-mode`,
