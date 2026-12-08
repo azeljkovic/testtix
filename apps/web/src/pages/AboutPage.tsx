@@ -1,7 +1,7 @@
 import { APP_NAME } from '@testtix/shared';
 import type { ReactNode } from 'react';
 
-import { REPOSITORY_URL, repositoryFile, testingGuide } from '../app/links.js';
+import { REPOSITORY_URL, repositoryFile, serviceLinks, testingGuide } from '../app/links.js';
 import { PageTitle } from '../layout/PageTitle.js';
 import { TextLink } from '../ui/Button.js';
 import { EYEBROW_CLASS, PANEL_CLASS, TEXT_LINK_CLASS } from '../ui/styles.js';
@@ -14,6 +14,7 @@ export const OPENAPI_PATH = '/api/openapi.json';
 const SECTION_CLASS = 'mt-12 flex flex-col gap-4';
 const SECTION_HEADING_CLASS = 'text-2xl font-bold tracking-tight';
 const LIST_CLASS = 'flex list-disc flex-col gap-2 pl-5';
+const CODE_CLASS = 'font-mono text-sm break-all';
 const HEAD_CELL = 'px-4 py-3 text-left font-medium';
 const CELL = 'px-4 py-4 align-top';
 
@@ -50,6 +51,8 @@ const PRACTICE: { feature: ReactNode; text: string }[] = [
 ];
 
 export function AboutPage() {
+  const services = serviceLinks(window.location);
+
   return (
     <div className="max-w-3xl">
       <PageTitle title="About" />
@@ -121,7 +124,26 @@ export function AboutPage() {
             <ExternalLink href={testingGuide('test-mode')}>test mode</ExternalLink>.
           </li>
           <li>
-            <strong>API reference.</strong> Every endpoint is described in the{' '}
+            <strong>Emails.</strong> Every email the app sends lands in the test mailbox,{' '}
+            <ExternalLink href={services.mailpit}>Mailpit</ExternalLink> (
+            <code className={CODE_CLASS}>{services.mailpit}</code>
+            ).{' '}
+            {services.mailpitLogin ? (
+              <>
+                It asks for a login: username{' '}
+                <code className={CODE_CLASS}>{services.mailpitLogin.username}</code>, password{' '}
+                <code className={CODE_CLASS}>{services.mailpitLogin.password}</code>. Everyone
+                shares it, so use your own addresses and don’t rely on mail staying there.
+              </>
+            ) : (
+              'It needs no login.'
+            )}
+          </li>
+          <li>
+            <strong>API reference.</strong> Try every endpoint in{' '}
+            <ExternalLink href={services.swaggerUi}>Swagger UI</ExternalLink> (
+            <code className={CODE_CLASS}>{services.swaggerUi}</code>
+            ), or read the{' '}
             <a href={OPENAPI_PATH} className={TEXT_LINK_CLASS}>
               OpenAPI spec
             </a>

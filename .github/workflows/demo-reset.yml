@@ -33,7 +33,8 @@ jobs:
       - name: Smoke test, then reset the data
         env:
           DEMO_DOMAIN: ${{ vars.DEMO_DOMAIN }}
-          MAILPIT_UI_AUTH: ${{ secrets.MAILPIT_UI_AUTH }}
+          # Public: the About page shows it (DEMO_MAILPIT_LOGIN in apps/web/src/app/links.ts).
+          MAILPIT_UI_AUTH: testtix:testtix
           LOAD_TEST_KEY: ${{ secrets.LOAD_TEST_KEY }}
           TEST_API_KEY: ${{ secrets.TEST_API_KEY }}
         run: bash docker/demo-smoke-test.sh --reset
