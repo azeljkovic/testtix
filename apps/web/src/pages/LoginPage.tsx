@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LoginRequestSchema } from '@testtix/shared';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 
+import { cameFromPasswordReset } from '../auth/login-notice.js';
 import { authPagePath, safeRedirectPath } from '../auth/redirect.js';
 import { useLogin, useSession } from '../auth/session.js';
 import { TestAccounts } from '../auth/TestAccounts.js';
-import { FormAlert } from '../forms/FormAlert.js';
+import { FormAlert, FormNotice } from '../forms/FormAlert.js';
 import { showSubmitError } from '../forms/form-errors.js';
 import { SubmitButton } from '../forms/SubmitButton.js';
 import { TextField } from '../forms/TextField.js';
@@ -16,6 +17,7 @@ import { TEXT_LINK_CLASS } from '../ui/styles.js';
 export function LoginPage() {
   const [searchParams] = useSearchParams();
   const redirectParam = searchParams.get('redirectTo');
+  const passwordReset = cameFromPasswordReset(useLocation().state);
   const session = useSession();
   const login = useLogin();
   const { control, handleSubmit, setError, formState } = useForm({
@@ -47,17 +49,26 @@ export function LoginPage() {
         onSubmit={(event) => void onSubmit(event)}
         className="mt-8 flex flex-col gap-5"
       >
-        {formState.errors.root?.server && (
+        {formState.errors.root?.server ? (
           <FormAlert>{formState.errors.root.server.message}</FormAlert>
+        ) : (
+          passwordReset && (
+            <FormNotice>Your password is reset. Log in with your new password.</FormNotice>
+          )
         )}
         <TextField control={control} name="email" label="Email" type="email" autoComplete="email" />
-        <TextField
-          control={control}
-          name="password"
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-        />
+        <div className="flex flex-col gap-2">
+          <TextField
+            control={control}
+            name="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+          />
+          <Link to="/forgot-password" className={`${TEXT_LINK_CLASS} self-start text-sm`}>
+            Forgot your password?
+          </Link>
+        </div>
         <SubmitButton isPending={formState.isSubmitting}>Log in</SubmitButton>
       </form>
       <p className="mt-6 text-neutral-600">

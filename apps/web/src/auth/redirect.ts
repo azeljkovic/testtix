@@ -1,5 +1,5 @@
 /** Pages a successful login or registration must not send people back to. */
-const AUTH_PAGES = new Set(['/login', '/register']);
+const AUTH_PAGES = new Set(['/login', '/register', '/forgot-password', '/reset-password']);
 
 interface LocationLike {
   pathname: string;

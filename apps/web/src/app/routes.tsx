@@ -19,12 +19,14 @@ import { ConfirmEmailChangePage } from '../pages/ConfirmEmailChangePage.js';
 import { EventDetailPage } from '../pages/EventDetailPage.js';
 import { ErrorPage } from '../pages/ErrorPage.js';
 import { EventsPage } from '../pages/EventsPage.js';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.js';
 import { HomePage } from '../pages/HomePage.js';
 import { LoginPage } from '../pages/LoginPage.js';
 import { NotFoundPage } from '../pages/NotFoundPage.js';
 import { OrderPage } from '../pages/OrderPage.js';
 import { OrdersPage } from '../pages/OrdersPage.js';
 import { RegisterPage } from '../pages/RegisterPage.js';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage.js';
 import { VerifyEmailPage } from '../pages/VerifyEmailPage.js';
 import { WaitingRoomPage } from '../pages/WaitingRoomPage.js';
 
@@ -44,6 +46,9 @@ export const routes: RouteObject[] = [
           { path: 'about', element: <AboutPage /> },
           { path: 'login', element: <LoginPage /> },
           { path: 'register', element: <RegisterPage /> },
+          { path: 'forgot-password', element: <ForgotPasswordPage /> },
+          // Password-reset emails link here (`RESET_PASSWORD_PATH` in apps/api); no login needed.
+          { path: 'reset-password', element: <ResetPasswordPage /> },
           // The API's verification emails link here (`VERIFY_EMAIL_PATH` in apps/api).
           { path: 'verify-email', element: <VerifyEmailPage /> },
           // Email-change emails link here (`CONFIRM_EMAIL_CHANGE_PATH` in apps/api); no login needed.
