@@ -1,12 +1,12 @@
-# TestTix — notes for Claude Code
+# TestTix - notes for Claude Code
 
 TestTix is a sample event ticket shop (concerts, talks, meetups; seated and general-admission tickets) built as a realistic target for software testing practice. The app must be **correct and testable**: v1 ships with no intentional bugs.
 
 ## Source-of-truth docs
 
-- `docs/development-plan.md` — milestones and chunks (C0.1 … C6.5), definition of done, resolved questions. **Work from this plan.**
-- `docs/tech-stack-decisions.md` — architecture and tooling decisions. Don't change a **[Decided]** item without asking; **[Proposed]** items may be adjusted, but record the change in that doc in the same PR.
-- `docs/idea.md` — product idea and the failure modes each feature exists to demonstrate.
+- `docs/development-plan.md` - milestones and chunks (C0.1 … C6.5), definition of done, resolved questions. **Work from this plan.**
+- `docs/tech-stack-decisions.md` - architecture and tooling decisions. Don't change a **[Decided]** item without asking; **[Proposed]** items may be adjusted, but record the change in that doc in the same PR.
+- `docs/idea.md` - product idea and the failure modes each feature exists to demonstrate.
 
 When a decision changes, update the docs in the same PR so they stay accurate.
 
@@ -44,7 +44,7 @@ When a decision changes, update the docs in the same PR so they stay accurate.
 - ✅ C5.4 Drop scenarios + testing guide pass
 - ✅ C6.1 Dockerfiles + `full` profile + GHCR
 - ✅ C6.2 Observability profile
-- ✅ C6.3 Hosted demo (live on a temporary `sslip.io` name; a domain of its own is still to come, see plan)
+- ✅ C6.3 Hosted demo (live at `testtix.dev`)
 - 🟡 C6.4 Release automation: repo side done; the first release (live check) follows the merge (see plan)
 - ✅ C6.5 v1.0 hardening
 - ✅ C7.1 Account API
@@ -91,7 +91,7 @@ Run one package: `pnpm --filter @testtix/api <script>`.
 - Prisma 7: the client is generated into `apps/api/src/generated/prisma` (git-ignored; turbo's `generate` task runs first). Import it from `../generated/prisma/client.js` and inject `PrismaService`. After a schema change, create a migration with `pnpm db:migrate --name <change>` (needs local infra) and commit it.
 - Timestamp columns are `timestamptz` with no `now()` default and no `@updatedAt`: pass `createdAt` / `updatedAt` from `ClockService`. CHECK constraints Prisma can't express are appended by hand to the migration SQL (Migrate leaves them alone); run `pnpm --filter @testtix/api exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` to confirm no drift.
 - Prisma enum values must equal the arrays in `packages/shared` (`src/infra/prisma-enums.test.ts` checks it). Add the shared array first.
-- Seed (`apps/api/src/seed/`): `buildSeedData(now)` is pure and day-anchored; seed rows get stable IDs from `seedId(key)`, never `@default(uuid(7))`. Fixture slugs and IDs are documented in `docs/testing-guide.md` — never change them. Seeded accounts (email, password, role) are `SEEDED_ACCOUNTS` in `packages/shared`, read by the seed (`USER_SPECS` adds the password hashes) and the login page's **Test accounts** panel (`apps/web/src/auth/TestAccounts.tsx`). `pnpm db:seed` only seeds an empty database (`pnpm db:reset && pnpm db:seed`). Compare database states in tests with `dataHash()` (`src/testing/integration/data-hash.ts`).
+- Seed (`apps/api/src/seed/`): `buildSeedData(now)` is pure and day-anchored; seed rows get stable IDs from `seedId(key)`, never `@default(uuid(7))`. Fixture slugs and IDs are documented in `docs/testing-guide.md` - never change them. Seeded accounts (email, password, role) are `SEEDED_ACCOUNTS` in `packages/shared`, read by the seed (`USER_SPECS` adds the password hashes) and the login page's **Test accounts** panel (`apps/web/src/auth/TestAccounts.tsx`). `pnpm db:seed` only seeds an empty database (`pnpm db:reset && pnpm db:seed`). Compare database states in tests with `dataHash()` (`src/testing/integration/data-hash.ts`).
 - **OpenAPI pipeline:** after changing an API route or schema, run `pnpm openapi` and commit `apps/api/openapi.json` and `apps/web/src/api/generated/` (CI's `pnpm openapi:check` fails otherwise). Never edit the generated files by hand.
 - `packages/shared` holds enums (`ROLES`, `ORDER_STATUSES`), error codes (`PROBLEM_TYPES`, problem `type` = `urn:testtix:problem:<kebab-code>`) and `ProblemDetailsSchema`. Use them instead of string literals on both sides; add a code to `PROBLEM_TYPES` when adding an app-specific error.
 - Every API error goes through `ProblemDetailsFilter` (problem+json). Throw Nest `HttpException`s or let Zod DTOs fail; don't hand-roll error bodies.
@@ -147,4 +147,4 @@ Run one package: `pnpm --filter @testtix/api <script>`.
 
 ## Repo
 
-https://github.com/azeljkovic/testtix — public, MIT. Tests coupled to the code (unit, component, API integration) live here; UI/API e2e and k6 performance tests live in a separate repository.
+https://github.com/azeljkovic/testtix - public, MIT. Tests coupled to the code (unit, component, API integration) live here; UI/API e2e and k6 performance tests live in a separate repository.

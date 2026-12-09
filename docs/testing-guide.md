@@ -189,14 +189,14 @@ Admins only (log in as `admin@testtix.test`, see [Seeded accounts](#seeded-accou
 
 ## Hosted demo
 
-The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS. Its domain is announced in the README once it has one of its own (until then, ask the maintainer); below it is `DEMO_DOMAIN`.
+The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS, at `testtix.dev`.
 
 | Address                    | What                                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `https://DEMO_DOMAIN`      | the web app (the API under `/api`, as locally)                                                |
-| `https://api.DEMO_DOMAIN`  | the API, at the same paths as `http://localhost:3000` (`/openapi.json`, `/docs`, `/__test/*`) |
-| `https://pay.DEMO_DOMAIN`  | the [payment page](#payment-page)                                                             |
-| `https://mail.DEMO_DOMAIN` | Mailpit (UI and API), behind a public login: username `testtix`, password `testtix`           |
+| `https://testtix.dev`      | the web app (the API under `/api`, as locally)                                                |
+| `https://api.testtix.dev`  | the API, at the same paths as `http://localhost:3000` (`/openapi.json`, `/docs`, `/__test/*`) |
+| `https://pay.testtix.dev`  | the [payment page](#payment-page)                                                             |
+| `https://mail.testtix.dev` | Mailpit (UI and API), behind a public login: username `testtix`, password `testtix`           |
 
 It is shared, so it differs from a local instance in a few ways:
 
@@ -217,8 +217,8 @@ The web app's About page (`/about`) lists the Mailpit and Swagger UI addresses (
 | `X-Content-Type-Options`     | `nosniff`                                                                                                                                                                     | `nosniff`                                                     |
 | `X-Frame-Options`            | `DENY`                                                                                                                                                                        | `DENY`                                                        |
 | `Referrer-Policy`            | `strict-origin-when-cross-origin`                                                                                                                                             | `no-referrer`                                                 |
-| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                                                                                                                | —                                                             |
-| `Cross-Origin-Opener-Policy` | `same-origin`                                                                                                                                                                 | —                                                             |
+| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                                                                                                                | -                                                             |
+| `Cross-Origin-Opener-Policy` | `same-origin`                                                                                                                                                                 | -                                                             |
 
 The web app's policy allows nothing but its own origin: no inline scripts or styles, no third-party hosts, no framing. A CSP violation in the browser console of the containerised app is a bug (unless a browser extension caused it). Caddy sends no `Server` header. The [payment page](#payment-page) has its own policy (its own script and stylesheet only; `form-action` allows the shop it returns to). On the [hosted demo](#hosted-demo), every host also sends `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`).
 
@@ -1029,7 +1029,7 @@ Responses list each section's `capacity` (its seats, or its GA capacity), the ve
 
 `PATCH` changes only the fields sent. The time rules apply to the result (sending only `endsAt` is checked against the stored `startsAt`), and the future rule only to a `startsAt` that is sent. `venueId` can change only while the event has no batch (409 `layout-locked`). Cancelled events can't change at all.
 
-**Slugs.** Without a `slug`, venues and events get one made from the name or title (`Midnight Echoes — Live!` → `midnight-echoes-live`); if it's taken, `-2`, `-3`, … is added. A `slug` you send is used as is (lower-case letters and digits separated by single hyphens, at most 100 characters) and is a 409 `slug-taken` if another venue (or event) has it.
+**Slugs.** Without a `slug`, venues and events get one made from the name or title (`Midnight Echoes - Live!` → `midnight-echoes-live`); if it's taken, `-2`, `-3`, … is added. A `slug` you send is used as is (lower-case letters and digits separated by single hyphens, at most 100 characters) and is a 409 `slug-taken` if another venue (or event) has it.
 
 ### Event lifecycle
 

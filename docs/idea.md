@@ -1,4 +1,4 @@
-# TestTix — Idea
+# TestTix - Idea
 
 An event ticket shop: a fictional venue or festival that sells tickets to concerts, talks and meetups. Ticket sales naturally produce almost every failure mode worth showing, and the domain doesn't overlap with Toolshop (a tool store) or restful-booker (a B&B).
 

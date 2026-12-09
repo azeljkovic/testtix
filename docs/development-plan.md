@@ -1,4 +1,4 @@
-# TestTix — Development plan
+# TestTix - Development plan
 
 Status: draft v2 (2026-11-17) · Based on `Idea` and `claude/tech-stack-decisions.md` (draft v2)
 
@@ -46,11 +46,11 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M0 — Foundation
+## M0 - Foundation
 
 | ID   | Chunk                                    | Depends on |
 | ---- | ---------------------------------------- | ---------- |
-| C0.1 | Monorepo scaffold                        | —          |
+| C0.1 | Monorepo scaffold                        | -          |
 | C0.2 | CI skeleton                              | C0.1       |
 | C0.3 | Local infra (Docker Compose)             | C0.1       |
 | C0.4 | API skeleton                             | C0.1       |
@@ -109,7 +109,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M1 — Accounts & testability core
+## M1 - Accounts & testability core
 
 | ID   | Chunk                                  | Depends on       |
 | ---- | -------------------------------------- | ---------------- |
@@ -173,7 +173,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M2 — Catalogue
+## M2 - Catalogue
 
 | ID   | Chunk                             | Depends on |
 | ---- | --------------------------------- | ---------- |
@@ -214,7 +214,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M3 — Seats & holds
+## M3 - Seats & holds
 
 | ID   | Chunk                         | Depends on |
 | ---- | ----------------------------- | ---------- |
@@ -260,7 +260,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M4 — Checkout & tickets
+## M4 - Checkout & tickets
 
 | ID   | Chunk                                    | Depends on      |
 | ---- | ---------------------------------------- | --------------- |
@@ -316,7 +316,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M5 — Ticket drops
+## M5 - Ticket drops
 
 | ID   | Chunk                               | Depends on |
 | ---- | ----------------------------------- | ---------- |
@@ -367,7 +367,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M6 — Ship v1.0
+## M6 - Ship v1.0
 
 | ID   | Chunk                                   | Depends on |
 | ---- | --------------------------------------- | ---------- |
@@ -404,7 +404,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 - Also added: `docker/demo/compose.yml`, an overlay on the `full` profile (secrets required, `COOKIE_SECURE=true`) with `edge`, a Caddy with automatic TLS for `DEMO_DOMAIN` (shop), `api.` (the API at local paths), `pay.` (only the payment page) and `mail.` (Mailpit with `MP_UI_AUTH` basic auth); `/metrics` 404 publicly; the web image's Caddy keeps the edge's `X-Forwarded-For` (`TRUSTED_PROXIES`); `docker/demo/compose.sh` on the server; workflows **Demo deploy** (after CI on `main`, or by hand with a ref or image tag; writes the server's `.env` from the `demo` environment, SSH with a pinned host key) and **Demo nightly reset** (03:17 UTC, smoke test then reset and empty Mailpit), both skipped until the `DEMO_DOMAIN` repository variable is set; `docker/demo-smoke-test.sh` (`pnpm demo:check`, `--reset`); runbook `docs/hosted-demo.md`; a "Hosted demo" section in the testing guide.
 - Verified locally (`DEMO_DOMAIN=localhost`, Caddy's local CA): the smoke test with `--reset` passes, and the API sees the real client address through both Caddys.
 - Live check (2026-12-02, commit `f9148d5`) on a Contabo Cloud VPS 4 (4 vCPU / 8 GB, Ubuntu 24.04): **Demo deploy** by hand passed with its public smoke test ([run](https://github.com/azeljkovic/testtix/actions/runs/46977014167), second attempt; the first timed out pulling from Docker Hub), and **Demo nightly reset** by hand passed its smoke test and reseeded the data ([run](https://github.com/azeljkovic/testtix/actions/runs/46978918229)).
-- Still open: a domain of its own. `DEMO_DOMAIN` is a temporary `sslip.io` name, whose parent domain is shared with strangers (see tech-stack C6.3 notes), so the demo isn't announced in the README yet.
+- Domain of its own (2026-12-09): `DEMO_DOMAIN` moved from a temporary `sslip.io` name (a parent domain shared with strangers, see tech-stack C6.3 notes) to `testtix.dev`, with DNS at Cloudflare (DNS only, not proxied). **Demo deploy** by hand passed with its public smoke test ([run](https://github.com/azeljkovic/testtix/actions/runs/48412400110)); the README now announces the demo.
 - For C6.4: the deploy runs for every `main` commit already; release tags can deploy by hand (`image-tag` = the version) or get a `push: tags` trigger. Add the release tags to the `demo` environment's deployment branches.
 - For C6.5: the demo's sibling hosts can set cookies on the shop's domain (see tech-stack C6.3 notes); consider `__Host-` cookie names when `COOKIE_SECURE` is on. Security headers (HSTS, CSP) belong in the web image's Caddyfile, so the demo gets them through `edge`.
 
@@ -425,11 +425,11 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M7 — Account self-service (post v1)
+## M7 - Account self-service (post v1)
 
 | ID   | Chunk                 | Depends on |
 | ---- | --------------------- | ---------- |
-| C7.1 | Account API           | —          |
+| C7.1 | Account API           | -          |
 | C7.2 | Web: account settings | C7.1       |
 | C7.3 | Password reset API    | C7.1       |
 | C7.4 | Web: password reset   | C7.3       |

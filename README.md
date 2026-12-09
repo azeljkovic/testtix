@@ -1,10 +1,12 @@
 # TestTix
 
-A sample event ticket shop — concerts, talks and meetups — built as a realistic target for software testing practice.
+A sample event ticket shop - concerts, talks and meetups - built as a realistic target for software testing practice.
 
 Ticket sales naturally produce the failure modes worth practising on: race conditions on the last seat, time-dependent seat holds, ticket drops with a waiting room, asynchronous checkout with emailed tickets, and a seat map that is hard to make accessible.
 
 > **Status:** v1. Every feature below works and ships without intentional bugs; planned additions (switchable bugs to hunt, live updates over SSE) are listed in the [development plan](docs/development-plan.md#later-post-v1-already-decided-as-deferred). How it's built and why: [tech stack decisions](docs/tech-stack-decisions.md).
+
+**Try it:** the hosted demo is at [testtix.dev](https://testtix.dev) (see [Hosted demo](#hosted-demo)).
 
 ## What's in it
 
@@ -198,7 +200,7 @@ The dashboard is `docker/observability/grafana/dashboards/ticket-drop.json`. Cha
 
 ## Hosted demo
 
-A public demo runs the published images on one server behind Caddy with automatic TLS: the shop, the API on its own host name, the payment page and Mailpit (behind a login), with test mode on and the data reset every night. The **Demo deploy** workflow deploys every commit on `main` once CI has pushed its images, and `pnpm demo:check` smoke-tests it from anywhere. Setup, deploys, rollbacks and the nightly reset are in [docs/hosted-demo.md](docs/hosted-demo.md); what testers need to know is in the [testing guide](docs/testing-guide.md#hosted-demo).
+A public demo at [https://testtix.dev](https://testtix.dev) runs the published images on one server behind Caddy with automatic TLS: the shop, the API on its own host name ([api.testtix.dev](https://api.testtix.dev/docs)), the payment page and Mailpit ([mail.testtix.dev](https://mail.testtix.dev), behind a login), with test mode on and the data reset every night. The **Demo deploy** workflow deploys every commit on `main` once CI has pushed its images, and `pnpm demo:check` smoke-tests it from anywhere. Setup, deploys, rollbacks and the nightly reset are in [docs/hosted-demo.md](docs/hosted-demo.md); what testers need to know is in the [testing guide](docs/testing-guide.md#hosted-demo).
 
 ## Releases
 
