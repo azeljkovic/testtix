@@ -1,4 +1,4 @@
-# TestTix — Development plan
+# TestTix - Development plan
 
 Status: draft v2 (2026-11-17) · Based on `Idea` and `claude/tech-stack-decisions.md` (draft v2)
 
@@ -46,11 +46,11 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M0 — Foundation
+## M0 - Foundation
 
 | ID   | Chunk                                    | Depends on |
 | ---- | ---------------------------------------- | ---------- |
-| C0.1 | Monorepo scaffold                        | —          |
+| C0.1 | Monorepo scaffold                        | -          |
 | C0.2 | CI skeleton                              | C0.1       |
 | C0.3 | Local infra (Docker Compose)             | C0.1       |
 | C0.4 | API skeleton                             | C0.1       |
@@ -109,7 +109,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M1 — Accounts & testability core
+## M1 - Accounts & testability core
 
 | ID   | Chunk                                  | Depends on       |
 | ---- | -------------------------------------- | ---------------- |
@@ -173,7 +173,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M2 — Catalogue
+## M2 - Catalogue
 
 | ID   | Chunk                             | Depends on |
 | ---- | --------------------------------- | ---------- |
@@ -214,7 +214,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M3 — Seats & holds
+## M3 - Seats & holds
 
 | ID   | Chunk                         | Depends on |
 | ---- | ----------------------------- | ---------- |
@@ -260,7 +260,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M4 — Checkout & tickets
+## M4 - Checkout & tickets
 
 | ID   | Chunk                                    | Depends on      |
 | ---- | ---------------------------------------- | --------------- |
@@ -316,7 +316,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M5 — Ticket drops
+## M5 - Ticket drops
 
 | ID   | Chunk                               | Depends on |
 | ---- | ----------------------------------- | ---------- |
@@ -367,7 +367,7 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M6 — Ship v1.0
+## M6 - Ship v1.0
 
 | ID   | Chunk                                   | Depends on |
 | ---- | --------------------------------------- | ---------- |
@@ -425,11 +425,11 @@ Claude's workspace has no Docker daemon, so Testcontainers can't run there. Beca
 
 ---
 
-## M7 — Account self-service (post v1)
+## M7 - Account self-service (post v1)
 
 | ID   | Chunk                 | Depends on |
 | ---- | --------------------- | ---------- |
-| C7.1 | Account API           | —          |
+| C7.1 | Account API           | -          |
 | C7.2 | Web: account settings | C7.1       |
 | C7.3 | Password reset API    | C7.1       |
 | C7.4 | Web: password reset   | C7.3       |

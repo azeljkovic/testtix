@@ -1,4 +1,4 @@
-# TestTix — Tech stack decisions
+# TestTix - Tech stack decisions
 
 Status: draft v2 (2026-11-17), updated for C1.2 (2026-11-21)
 Legend: **[Decided]** = chosen by Aleksandar · **[Proposed]** = default pick, open to change

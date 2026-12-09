@@ -217,8 +217,8 @@ The web app's About page (`/about`) lists the Mailpit and Swagger UI addresses (
 | `X-Content-Type-Options`     | `nosniff`                                                                                                                                                                     | `nosniff`                                                     |
 | `X-Frame-Options`            | `DENY`                                                                                                                                                                        | `DENY`                                                        |
 | `Referrer-Policy`            | `strict-origin-when-cross-origin`                                                                                                                                             | `no-referrer`                                                 |
-| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                                                                                                                | —                                                             |
-| `Cross-Origin-Opener-Policy` | `same-origin`                                                                                                                                                                 | —                                                             |
+| `Permissions-Policy`         | `camera=(), microphone=(), geolocation=(), payment=(), usb=()`                                                                                                                | -                                                             |
+| `Cross-Origin-Opener-Policy` | `same-origin`                                                                                                                                                                 | -                                                             |
 
 The web app's policy allows nothing but its own origin: no inline scripts or styles, no third-party hosts, no framing. A CSP violation in the browser console of the containerised app is a bug (unless a browser extension caused it). Caddy sends no `Server` header. The [payment page](#payment-page) has its own policy (its own script and stylesheet only; `form-action` allows the shop it returns to). On the [hosted demo](#hosted-demo), every host also sends `Strict-Transport-Security: max-age=31536000` (no `includeSubDomains`).
 
@@ -1029,7 +1029,7 @@ Responses list each section's `capacity` (its seats, or its GA capacity), the ve
 
 `PATCH` changes only the fields sent. The time rules apply to the result (sending only `endsAt` is checked against the stored `startsAt`), and the future rule only to a `startsAt` that is sent. `venueId` can change only while the event has no batch (409 `layout-locked`). Cancelled events can't change at all.
 
-**Slugs.** Without a `slug`, venues and events get one made from the name or title (`Midnight Echoes — Live!` → `midnight-echoes-live`); if it's taken, `-2`, `-3`, … is added. A `slug` you send is used as is (lower-case letters and digits separated by single hyphens, at most 100 characters) and is a 409 `slug-taken` if another venue (or event) has it.
+**Slugs.** Without a `slug`, venues and events get one made from the name or title (`Midnight Echoes - Live!` → `midnight-echoes-live`); if it's taken, `-2`, `-3`, … is added. A `slug` you send is used as is (lower-case letters and digits separated by single hyphens, at most 100 characters) and is a 409 `slug-taken` if another venue (or event) has it.
 
 ### Event lifecycle
 

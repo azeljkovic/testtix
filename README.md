@@ -1,6 +1,6 @@
 # TestTix
 
-A sample event ticket shop — concerts, talks and meetups — built as a realistic target for software testing practice.
+A sample event ticket shop - concerts, talks and meetups - built as a realistic target for software testing practice.
 
 Ticket sales naturally produce the failure modes worth practising on: race conditions on the last seat, time-dependent seat holds, ticket drops with a waiting room, asynchronous checkout with emailed tickets, and a seat map that is hard to make accessible.
 
