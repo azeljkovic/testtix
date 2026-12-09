@@ -44,7 +44,7 @@ When a decision changes, update the docs in the same PR so they stay accurate.
 - ✅ C5.4 Drop scenarios + testing guide pass
 - ✅ C6.1 Dockerfiles + `full` profile + GHCR
 - ✅ C6.2 Observability profile
-- ✅ C6.3 Hosted demo (live on a temporary `sslip.io` name; a domain of its own is still to come, see plan)
+- ✅ C6.3 Hosted demo (live at `testtix.dev`)
 - 🟡 C6.4 Release automation: repo side done; the first release (live check) follows the merge (see plan)
 - ✅ C6.5 v1.0 hardening
 - ✅ C7.1 Account API

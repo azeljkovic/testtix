@@ -189,14 +189,14 @@ Admins only (log in as `admin@testtix.test`, see [Seeded accounts](#seeded-accou
 
 ## Hosted demo
 
-The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS. Its domain is announced in the README once it has one of its own (until then, ask the maintainer); below it is `DEMO_DOMAIN`.
+The public demo runs the same images as `pnpm full:up`, with test mode on, over HTTPS, at `testtix.dev`.
 
 | Address                    | What                                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------------- |
 | `https://DEMO_DOMAIN`      | the web app (the API under `/api`, as locally)                                                |
 | `https://api.DEMO_DOMAIN`  | the API, at the same paths as `http://localhost:3000` (`/openapi.json`, `/docs`, `/__test/*`) |
 | `https://pay.DEMO_DOMAIN`  | the [payment page](#payment-page)                                                             |
-| `https://mail.DEMO_DOMAIN` | Mailpit (UI and API), behind a public login: username `testtix`, password `testtix`           |
+| `https://mail.testtix.dev` | Mailpit (UI and API), behind a public login: username `testtix`, password `testtix`           |
 
 It is shared, so it differs from a local instance in a few ways:
 
