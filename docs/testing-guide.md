@@ -193,9 +193,9 @@ The public demo runs the same images as `pnpm full:up`, with test mode on, over 
 
 | Address                    | What                                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------------- |
-| `https://DEMO_DOMAIN`      | the web app (the API under `/api`, as locally)                                                |
-| `https://api.DEMO_DOMAIN`  | the API, at the same paths as `http://localhost:3000` (`/openapi.json`, `/docs`, `/__test/*`) |
-| `https://pay.DEMO_DOMAIN`  | the [payment page](#payment-page)                                                             |
+| `https://testtix.dev`      | the web app (the API under `/api`, as locally)                                                |
+| `https://api.testtix.dev`  | the API, at the same paths as `http://localhost:3000` (`/openapi.json`, `/docs`, `/__test/*`) |
+| `https://pay.testtix.dev`  | the [payment page](#payment-page)                                                             |
 | `https://mail.testtix.dev` | Mailpit (UI and API), behind a public login: username `testtix`, password `testtix`           |
 
 It is shared, so it differs from a local instance in a few ways:
