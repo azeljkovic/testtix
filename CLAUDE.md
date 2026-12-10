@@ -58,7 +58,8 @@ Update this list when a chunk is merged.
 ## Workflow
 
 - One chunk = one branch = one PR into `main`. Branch names: `c0-2-ci-skeleton`, `c3-1-seat-holds-api`.
-- Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`), with the chunk ID in the subject or body. Changelogs are generated from these later (release-please).
+- Commits follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `ci:`), with the chunk ID in the subject or body. Changelogs are generated from these (release-please).
+- PRs are merged with **Squash and merge**, so the PR title is the commit that reaches `main` and the changelog: give every PR a Conventional Commit title. Never use a body line that starts like a Conventional Commit header (`Docs: …`, `feat: …`) unless you want it in the changelog. A merge commit would list each PR twice (see `docs/releasing.md`).
 - Before opening a PR, run `pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm format:check`, plus `pnpm openapi:check` if the API changed, and `pnpm docs:examples` (local API in test mode; it resets the data) if `docs/testing-guide.md` changed.
 - The PR description lists verification steps and their results (commands, curl calls, URLs).
 - Follow the plan's **Definition of done** for every chunk.
