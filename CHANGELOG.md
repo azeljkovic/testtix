@@ -1,5 +1,67 @@
 # Changelog
 
+## [1.1.0](https://github.com/azeljkovic/testtix/compare/v1.0.0...v1.1.0) (2026-12-10)
+
+
+### Features
+
+* **api:** let users change their name, password and email (C7.1) ([58c917a](https://github.com/azeljkovic/testtix/commit/58c917a08dc0225be48717aee43800aa4538e5f1))
+* **api:** let users change their name, password and email (C7.1) ([7766eee](https://github.com/azeljkovic/testtix/commit/7766eeef16c2dc0ab465cb7ff7405a61a98281c0))
+* **api:** reset a forgotten password by email link (C7.3) ([80f1286](https://github.com/azeljkovic/testtix/commit/80f1286e483e9c51e7b147e29c18365de1b878b7))
+* **api:** reset a forgotten password by email link (C7.3) ([39c1a4a](https://github.com/azeljkovic/testtix/commit/39c1a4a0ed4a8b69473e65038cd1beb83dd28319))
+* **fake-payments:** format card fields as they are typed ([0b11869](https://github.com/azeljkovic/testtix/commit/0b11869a10151c89ca123f8d2232d4e4a432a3c4))
+* **fake-payments:** format card fields as they are typed ([2dd55aa](https://github.com/azeljkovic/testtix/commit/2dd55aa94da047f4453f878f9437cd358e28d210))
+* **web,api:** admin overview of upcoming events and their tickets (U7) ([e18b54a](https://github.com/azeljkovic/testtix/commit/e18b54abd8e20603b0aa492d22c16669207b840d))
+* **web,api:** admin overview of upcoming events and their tickets (U7) ([980a272](https://github.com/azeljkovic/testtix/commit/980a2722722647f8ef5f19221bdbffbf9b2fa13c))
+* **web,api:** My tickets nav, upcoming/past orders and the departure-board home page (U6) ([01f19a6](https://github.com/azeljkovic/testtix/commit/01f19a6fec3c8fe5a2238c93064bc9d9dbfb9635))
+* **web,api:** My tickets nav, upcoming/past orders and the departure-board home page (U6) ([6be0d13](https://github.com/azeljkovic/testtix/commit/6be0d138d6b6f7756942dc82f63b658fe4b4182f))
+* **web:** add an About page ([7a460c0](https://github.com/azeljkovic/testtix/commit/7a460c0cae6dea84471c001da73750abeb8296a4))
+* **web:** add an About page ([86e7be4](https://github.com/azeljkovic/testtix/commit/86e7be4149f8cd694e16603394d2bbd0edb53994))
+* **web:** add link preview (Open Graph) tags ([b6ce8e2](https://github.com/azeljkovic/testtix/commit/b6ce8e2a9a61468b3c0fe868ea6b5197d0b18017))
+* **web:** add Open Graph and Twitter tags for link previews ([f0d27a3](https://github.com/azeljkovic/testtix/commit/f0d27a3ecb3082035594e97630e9ee2ea5fdb66b))
+* **web:** filter disclosure and active-filter chips on the event list (U3) ([c307a12](https://github.com/azeljkovic/testtix/commit/c307a12dbd64505db799248266d6ebf3e1d2fbae))
+* **web:** filter disclosure and active-filter chips on the event list (U3) ([bad4d63](https://github.com/azeljkovic/testtix/commit/bad4d63fd5402b58c6a376854d9a3e72967b1a4b))
+* **web:** header hold indicator with a 2-minute warning (U2) ([e8e6b97](https://github.com/azeljkovic/testtix/commit/e8e6b9744d30d194e727f239d4539c98ca9ed257))
+* **web:** header hold indicator with a 2-minute warning (U2) ([3e4d1ab](https://github.com/azeljkovic/testtix/commit/3e4d1ab3a21ad66e6f06b5521df2acb03944bc4b))
+* **web:** let users change their name, email and password (C7.2) ([326e7db](https://github.com/azeljkovic/testtix/commit/326e7dbb6a4c19040454fa052e7e88db27fd8242))
+* **web:** let users change their name, email and password (C7.2) ([f1594f2](https://github.com/azeljkovic/testtix/commit/f1594f2fd554a948f0ccc37b20033d0255be7241))
+* **web:** purchase steps, event start countdown and ticket cards with QR codes (U5) ([51e6fbf](https://github.com/azeljkovic/testtix/commit/51e6fbfddc604bbaf911c45e391d29a148707427))
+* **web:** purchase steps, event start countdown and ticket cards with QR codes (U5) ([6e195a4](https://github.com/azeljkovic/testtix/commit/6e195a45319d1b58aac4b3a22c4ebae82994de55))
+* **web:** reset a forgotten password by email link (C7.4) ([63b1d9c](https://github.com/azeljkovic/testtix/commit/63b1d9c79794ea4d61cd73d79a03317c91f7d15f))
+* **web:** reset a forgotten password by email link (C7.4) ([745e14d](https://github.com/azeljkovic/testtix/commit/745e14d30ebb7b629622130ecc522fe653effd61))
+* **web:** shared UI primitives in the departure-board style (U1) ([1edad55](https://github.com/azeljkovic/testtix/commit/1edad55f3f6857cb7a929f7c955edea97a416707))
+* **web:** shared UI primitives in the departure-board style (U1) ([071ed6a](https://github.com/azeljkovic/testtix/commit/071ed6a2e8fd32ec07beb6030dee54cb5a1ac909))
+* **web:** show Mailpit and Swagger UI on the About page ([02eb52a](https://github.com/azeljkovic/testtix/commit/02eb52a0ecf241e2a022949d86669a3964c7ee13))
+* **web:** show Mailpit and Swagger UI on the About page ([57ebe6a](https://github.com/azeljkovic/testtix/commit/57ebe6a015f6c66c40c5626a4aaa12b8ea91bf37))
+* **web:** split-flap dark theme with black bars and signal yellow (U8) ([d16be89](https://github.com/azeljkovic/testtix/commit/d16be89739ab70a40dc4075d3900d3f6d276bf3d))
+* **web:** split-flap dark theme with black bars and signal yellow (U8) ([27e00b6](https://github.com/azeljkovic/testtix/commit/27e00b67001810067343ae20eaf6d6af55c241dd))
+* **web:** sticky selection bar, scroll cue and "held by you" seats (U4) ([167611a](https://github.com/azeljkovic/testtix/commit/167611a5ef9a0b2dcb76eb3668af264bc44de218))
+* **web:** sticky selection bar, scroll cue and "held by you" seats (U4) ([1392777](https://github.com/azeljkovic/testtix/commit/13927773dccc941203999d36674584d269012fe4))
+
+
+### Bug Fixes
+
+* **observability:** keep Grafana on the plugins of its pinned image ([a98e6e2](https://github.com/azeljkovic/testtix/commit/a98e6e262c1e751fbb7f101fd5b2999e955c4a2d))
+* **observability:** keep Grafana on the plugins of its pinned image ([781e090](https://github.com/azeljkovic/testtix/commit/781e090df0aec8349566e43062c0d6f0fe248ec7))
+* **web:** draw select chevrons inside the padding ([1cecabc](https://github.com/azeljkovic/testtix/commit/1cecabc5257274ad165c943e12029e847e95110b))
+* **web:** draw select chevrons inside the padding ([1c83ece](https://github.com/azeljkovic/testtix/commit/1c83ece3e4ca0a3fe0cf0a13be7425a657da9098))
+* **web:** keep light islands light in the production build (U8) ([c29c479](https://github.com/azeljkovic/testtix/commit/c29c479a9ae63edcadcae70e23e33ba8bf15adf9))
+* **web:** keep light islands light in the production build (U8) ([56ca3a2](https://github.com/azeljkovic/testtix/commit/56ca3a290e0fe27f7218fae242f9be72eba12361))
+* **web:** make the tab icon yellow and black ([5c9e694](https://github.com/azeljkovic/testtix/commit/5c9e694526a41417d0a411c1d4f3daac582644d0))
+* **web:** make the tab icon yellow and black ([2d5fce0](https://github.com/azeljkovic/testtix/commit/2d5fce09e548c902f440b3776df7c9aae5727448))
+* **web:** show the hero search's whole placeholder ([6a9257b](https://github.com/azeljkovic/testtix/commit/6a9257bc381c60e7a5423970d2aaf8cc212aff36))
+* **web:** show the hero search's whole placeholder ([9e60bfc](https://github.com/azeljkovic/testtix/commit/9e60bfc434ddd8a6d7a129b48533df1519a44ca2))
+
+
+### Documentation
+
+* list the demo's real addresses in the testing guide ([184e8a9](https://github.com/azeljkovic/testtix/commit/184e8a97247193f0c5b5de7c30fd70259aeb4693))
+* merge PRs with squash so the changelog lists each change once ([#65](https://github.com/azeljkovic/testtix/issues/65)) ([49cab11](https://github.com/azeljkovic/testtix/commit/49cab113baefe310ebda5bee99cd201e0a80c0b8))
+* move the hosted demo to testtix.dev ([3f6b52a](https://github.com/azeljkovic/testtix/commit/3f6b52a36b89f6ff90c63652dca6f31ece263f85))
+* move the hosted demo to testtix.dev ([2ab6f81](https://github.com/azeljkovic/testtix/commit/2ab6f8154cda905868740a73188b8b0105f75383))
+* testing guide, development plan (M7), tech-stack notes, CLAUDE.md. ([7766eee](https://github.com/azeljkovic/testtix/commit/7766eeef16c2dc0ab465cb7ff7405a61a98281c0))
+* use hyphens instead of em dashes ([8dcd4ed](https://github.com/azeljkovic/testtix/commit/8dcd4ed77045102e1f7c4eabec347e3cfd2f3a0a))
+
 ## [1.0.0](https://github.com/azeljkovic/testtix/compare/v0.1.0...v1.0.0) (2026-12-03)
 
 
